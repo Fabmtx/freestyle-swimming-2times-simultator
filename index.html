@@ -22,7 +22,7 @@ button,select,input{font:inherit;color:inherit}
 .views button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#06283dc9;color:#fff;font-weight:600;cursor:pointer}
 </style></head><body>
 <div class="app">
-<section id="stage" aria-label="Nageur en 3D, faire glisser pour tourner"><h1>Crawl 2 temps</h1><div id="msg">Chargement du nageur…</div>
+<section id="stage" aria-label="Nageur en 3D, faire glisser pour tourner"><h1 id="ttl">Crawl 2 temps</h1><div id="msg">Chargement du nageur…</div>
 <div class="views" id="views"></div></section>
 <style>
 .panel{width:100%;max-width:1240px;margin:auto;padding:12px 16px 20px;display:grid;gap:12px}
@@ -38,6 +38,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--go);margin:0}
 .bar i{position:absolute;top:0;bottom:0;font-style:normal;font-size:13px;line-height:20px;padding-left:4px;overflow:hidden;white-space:nowrap}
 #head{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ink);pointer-events:none}
 .scrub{position:absolute;left:92px;right:0;top:0;bottom:0;touch-action:pan-y;cursor:ew-resize}
+.num{font-variant-numeric:tabular-nums;font-size:15px}.cv{position:relative;height:46px;background:#d8eaf0}.cv svg{position:absolute;inset:0;width:100%;height:100%}.cv i{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.55}.cv em{position:absolute;right:4px;transform:translateY(3px);font-style:normal;font-size:13px;line-height:1.1}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .opts label{display:grid;gap:3px;font-size:14px;font-weight:600}
 select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background:#fff;padding:0 10px;font-size:16px;width:100%}
@@ -50,7 +51,9 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 <section class="panel">
 <p id="cap" aria-live="off"></p>
 <div class="play"><button id="prev" aria-label="Reculer d'une image">◀</button><button id="pp">Pause</button><button id="next" aria-label="Avancer d'une image">▶</button><button id="key">Moment clé</button>
-<label class="speed"><span>Vitesse : <b id="sv"></b></span><input id="speed" type="range" min="0.05" max="1.5" step="0.05" value="0.35"></label></div>
+<label class="speed"><span>Lecture : <b id="sv"></b></span><input id="speed" type="range" min="0.05" max="1.5" step="0.05" value="0.35"></label></div>
+<label class="speed pace"><span>Allure : <b id="pv"></b></span><input id="pace" type="range" min="60" max="130" step="1" value="79" aria-label="Allure aux 100 mètres, de 2:10 à 1:00"></label>
+<p class="note" id="pi"></p>
 <div class="time" id="time"></div>
 <div class="opts">
 <label>Geste<select id="mode"><option value="0">Recherché</option><option value="1">Rattrapé, trop tard</option><option value="3">Anticipé, trop tôt</option></select></label>
@@ -59,10 +62,11 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 <label>Souplesse du pied<select id="ankle"><option value="0">Souple</option><option value="1">Moyenne</option><option value="2">Raide</option></select></label>
 <label>1,90 m, 95 kg<select id="sex"><option value="h">Homme</option><option value="f">Femme</option></select></label>
 <label>Respiration<select id="breath"><option value="0">Sans</option><option value="1" selected>À droite</option><option value="-1">À gauche</option></select></label></div>
-<p class="note"><b style="color:var(--push)">Vert dans l'eau :</b> un appui se crée. Plus le nuage est grand et dense, plus l'appui est fort. <b style="color:#b3262e">Eau rougie :</b> le nageur perd de la vitesse. Avec un pied raide, les orteils restent en crochet : le battement pousse moins et freine.</p>
+<p class="note"><b style="color:var(--push)">Vert dans l'eau :</b> un appui se crée. La surface du nuage suit la force de l'appui, allure comprise : force double, surface double. Plus le vert est foncé, plus l'appui est fort, puis il vire au <b style="color:#7a12e0">violet</b> pour les gros efforts, en approchant de 1:00 aux 100 m. <b style="color:#b3262e">Eau rougie :</b> le nageur perd de la vitesse. Avec un pied raide, les orteils restent en crochet : le battement pousse moins et freine.</p>
 <p class="note"><b>Entre la tête et l'épaule :</b> la surface colorée montre l'ouverture du bras qui s'allonge. Le point marque la pommette. Surface verte : l'épaule vient la toucher. Jaune puis rouge, elle est restée en arrière. Pendant la respiration, le point passe à l'oreille, qui se pose sur l'épaule : bleu, c'est un contact de passage ; orange, il est tenu trop longtemps et le bras attend.</p>
-<div class="chk"><label><input type="checkbox" id="flow" checked>Eau verte et rouge</label><label><input type="checkbox" id="gap" checked>Ouverture tête-épaule</label><label><input type="checkbox" id="tags" checked>Étiquettes</label><label><input type="checkbox" id="tint" checked>Membres colorés</label><label><input type="checkbox" id="water" checked>Surface de l'eau</label></div>
-<p class="note">Un doigt pour tourner, deux doigts pour zoomer ou déplacer. Vitesse ×1 = 23 cycles par minute. Modèle pédagogique : l'appui dépend de l'orientation de la paume, de la vitesse de la main et de son accélération. Sans bras allongé devant, le corps freine un peu plus. Force et vitesse sont estimées, pas mesurées sur ta nage.</p>
+<p class="note"><b>Nageur fantôme, en dessous :</b> il fait le même geste, mais à vitesse constante. Le trait blanc part de sa tête. Si le nageur le dépasse, il est en avance. L'étiquette donne l'écart réel, l'image le montre grossi 10 fois. Il se cache en gros plan, de face, de dessus et de dessous.</p>
+<div class="chk"><label><input type="checkbox" id="flow" checked>Eau verte et rouge</label><label><input type="checkbox" id="ghost" checked>Nageur fantôme</label><label><input type="checkbox" id="gap" checked>Ouverture tête-épaule</label><label><input type="checkbox" id="tags" checked>Étiquettes</label><label><input type="checkbox" id="tint" checked>Membres colorés</label><label><input type="checkbox" id="water" checked>Surface de l'eau</label></div>
+<p class="note">Un doigt pour tourner, deux doigts pour zoomer ou déplacer. Lecture ×1 = temps réel. De 2:00 à 1:20, la cadence et la longueur de cycle suivent tes longueurs Garmin : 10,8 cycles par 25 m jusqu'à 1:50, 11 vers 1:31, 12 à 1:20, et une progression régulière entre ces points. Sous 1:20, le nageur garde un battement à 2 temps symétrique et gagne peu à peu l'efficacité de Sun Yang : 32 cycles par minute dès 1:10. C'est alors la longueur de cycle qui augmente. Modèle pédagogique : l'appui dépend de l'orientation de la paume, de la vitesse de la main et de son accélération. Sans bras allongé devant, le corps freine un peu plus. Force et vitesse sont estimées, pas mesurées sur ta nage.</p>
 </section></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -110,7 +114,7 @@ const arm=(u,m)=>{const q=pull(u,m),ent=u<TIMES[m][2]||u>TIMES[m][10];if(q>0&&q<
 const roll=(p,m)=>{const q=mod(p-(m==3?-.10:m?.10:0)),s=Math.sin(2*Math.PI*(q-.035));return 40*D*Math.tanh(1.7*s)/Math.tanh(1.7)};
 function phase(u,m){const T=TIMES[m];
   if(u<T[2]+(m?0:.05))return'long'; if((m==1||m==2)&&u<T[3])return'wait'; if(u<T[5])return'hold'; if(u<T[9])return'go'; return'back'}
-const kicking=(p,m)=>{const v=mod(p-KICK[m]+.01);return v<.13};
+
 function grip(u,m,nx,y){const T=TIMES[m],q=pull(u,m),[a,b]=ACC[accel];
   const v=q<0?a*sm(T[5]-.13,T[5],u):q<1?a+b*q:Math.max(0,(a+b)*(1-sm(T[9],T[9]+.025,u)));
   const slip=1-.55*clamp(b<0?v-1:0,0,1); // départ brusque : la main glisse dans l'eau
@@ -179,7 +183,7 @@ const line=new THREE.Mesh(new THREE.PlaneGeometry(40,.25),new THREE.MeshBasicMat
 const marks=new THREE.Group(),lanes=[new THREE.Group(),new THREE.Group()];marks.add(...lanes);for(let i=-9;i<=9;i++)for(const z of[-1.6,1.6]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.42,12),new THREE.MeshStandardMaterial({color:i%2?'#ffffff':'#0a4f78',roughness:.5}));b.rotation.z=Math.PI/2;b.position.set(i,0,z);lanes[z>0?1:0].add(b)}S.add(marks);
 const wg=new THREE.PlaneGeometry(16,7,72,36);wg.rotateX(-Math.PI/2);{const p=wg.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)/8,v=p.getZ(i)/3.5;p.setX(i,8*(.24*u+.76*u**3)+.15);p.setZ(i,3.5*(.22*v+.78*v**3))}} // maille fine autour du nageur
 // surface : vaguelettes, petite vague d'étrave devant la tête et creux à côté de la bouche, où l'on respire
-const surf=(x,z,d,w,B)=>{const X=x+d,c=breath*.12;const g=B*Math.exp(-(((x-.13)/.20)**2)-(((z-c)/.16)**2));return (.008*Math.sin(X*5+w*2)+.007*Math.sin(z*6+X*2.3+w*2.6))*(1-.75*g)+.018*Math.exp(-(((x-.45)/.13)**2)-((z/.26)**2))-.053*B*Math.exp(-(((x-.13)/.17)**2)-(((z-c)/.13)**2))};
+const surf=(x,z,d,w,B)=>{const X=x+d,c=breath*.12;const g=B*Math.exp(-(((x-.13)/.20)**2)-(((z-c)/.16)**2));return (.008*Math.sin(X*5+w*2)+.007*Math.sin(z*6+X*2.3+w*2.6))*(1-.75*g)+.018*clamp(PK()**1.2,.8,2)*Math.exp(-(((x-.45)/.13)**2)-((z/.26)**2))-.053*B*Math.exp(-(((x-.13)/.17)**2)-(((z-c)/.13)**2))};
 const water=new THREE.Mesh(wg,new THREE.MeshPhongMaterial({color:'#9fe3f5',transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false,shininess:90,specular:'#ffffff'}));water.renderOrder=5;S.add(water);
 
 /* nageur */
@@ -198,31 +202,34 @@ function mkToes(sd){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({
   [[-.031,.0125,.030],[-.011,.0095,.027],[.006,.0088,.022],[.021,.0082,.016],[.034,.0078,.009]].forEach(([z,r,x])=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),m);o.scale.set(r*2,r,r*1.05);o.position.set(x-.008,0,z);o.userData.z=z;g.add(o)});g.userData.m=m;g.userData.sd=sd;body.add(g);return g}
 function mkHead(f){const g=new THREE.Group(),geo=new THREE.SphereGeometry(1,112,84),p=geo.attributes.position,c=new Float32Array(p.count*3),cap=col(SEXES[sex].cap),lipc=col(f?'#b5494f':'#b06a5c'),brow=col('#4a2c1c');
   geo.rotateZ(-Math.PI/2);const k=f?.7:1;
-  for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),az=Math.abs(Z),fr=sm(.1,.6,-Y),lo=Math.max(0,-X);
-    let x=X*.121,y=Y*.097,z=Z*(f?.0735:.0775);
-    if(Y>0){y*=1-.50*lo**1.3;y+=.007*bell(X,.28,.4)*Y} // nuque, arrière du crâne
-    z*=1-(f?.32:.19)*lo**1.9; // mâchoire
-    z*=1+.03*bell(X,-.5,.2)*k*(1-fr*.5);
-    y-=.013*fr*bell(X,-.86,.20)*bell(Z,0,.42); // menton
-    y+=.008*fr*bell(X,-.62,.10)*bell(Z,0,.5);
-    y*=1-.045*fr*(1-bell(Z,0,.2)); // plan du visage
-    y-=.0055*k*fr*bell(X,.20,.07)*(1-sm(.5,.75,az)); // arcades
-    y+=.0095*fr*bell(X,.07,.085)*bell(az,.40,.19); // orbites
-    const ck=bell(X,-.14,.13)*bell(az,.66,.20)*sm(0,.3,-Y);y-=.006*ck;z+=Math.sign(Z)*.0045*ck; // pommettes
-    z-=Math.sign(Z)*.004*k*bell(X,-.42,.14)*bell(az,.62,.2)*sm(0,.3,-Y); // creux des joues
-    if(Y<0){const q=clamp((.13-X)/.37,0,1),n=(X>-.24?.006+.021*q**1.25:.027*(1-sm(-.24,-.315,X)))*sm(.17,.05,X),w=.0075+.0055*q**2;y-=n*bell(z,0,w)*k**.5;y-=.0065*bell(X,-.225,.035)*(bell(z,.0115,.006)+bell(z,-.0115,.006))} // nez et narines
-    const lz=bell(z,0,.021),l1=bell(X,-.435,.026),l2=bell(X,-.515,.030),lm=bell(X,-.473,.012);if(Y<0){y-=(.0048*l1+.0058*l2-.0030*lm)*lz}
+  // profil du visage : [hauteur depuis le centre de la tête, avancée du visage], en mètres
+  const PF=[[-.112,.0895],[-.106,.0915],[-.098,.0890],[-.090,.0862],[-.077,.0868],[-.070,.0882],[-.0635,.0905],[-.053,.0945],[-.030,.0925],[.0027,.0915],[.016,.0965],[.045,.0915],[.073,.0780],[.100,.0560],[.1210,.0]];
+  const WD=[[-.112,.034],[-.104,.042],[-.090,.0535],[-.075,.0620],[-.055,.0695],[-.030,.0755],[0,.0775],[.03,.0755]]; // demi-largeur
+  const tab=(T,h)=>{if(h<=T[0][0])return T[0][1];if(h>=T[T.length-1][0])return T[T.length-1][1];return lerpT(T.map(q=>[q[0],q[1]]),h,1)};
+  for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),az=Math.abs(Z),fr=sm(.1,.6,-Y),lo=Math.max(0,-X),R0=Math.max(1e-5,Math.hypot(Y,Z)),cy=-Y/R0,cz=Z/R0,UC=-.90;
+    let x=X*.121,sh=1;
+    if(X<UC){sh=R0/Math.sqrt(1-UC*UC);x=UC*.121-.0125*Math.sin(Math.PI/2*clamp((1-sh)/.22,0,1))+(sh<.78?.034*((.78-sh)/.78)**1.25:0)} // dessous du menton
+    const hx=Math.max(x,UC*.121),W=(x<.03&&X<.25?tab(WD,X<UC?UC*.121:hx):.0775*R0)*(f?.95-.07*lo**2:1);
+    let z=cz*W*sh,y=Y<0?-tab(PF,X<UC?UC*.121:hx)*(f?1-.035*bell(x,-.106,.02):1)*cy**.92*sh:Y*.097*(1-.50*lo**1.3)+.007*bell(X,.28,.4)*Y;
+    y*=1-.05*fr*(1-bell(cz,0,.28))*sm(.55,.2,X); // plan du visage
+    y-=.0050*k*fr*bell(x,.018,.0085)*(1-sm(.5,.75,az))*(.55+.45*sm(.05,.2,az)); // arcades
+    y+=.0095*fr*bell(x,-.001,.0105)*bell(az,.42,.19); // orbites
+    const ck=bell(x,-.027,.016)*bell(az,.68,.20)*sm(0,.3,-Y);y-=.006*ck;z+=Math.sign(Z)*.004*ck; // pommettes
+    z-=Math.sign(Z)*.0035*k*bell(x,-.066,.016)*bell(az,.55,.2)*sm(0,.3,-Y); // creux des joues
+    if(Y<0){const q=clamp((.008-x)/.0515,0,1),n=(.0035+.0215*q**1.2)*sm(.016,.002,x)*(1-sm(-.0450,-.0535,x)),w=.0072+.0060*q**2;y-=n*bell(z,0,w)*(f?.86:1);y-=.0062*bell(x,-.0455,.0045)*(bell(z,.0118,.006)+bell(z,-.0118,.006))} // nez et narines
+    const lz=bell(z,0,.021),l1=bell(x,-.0635,.0034),l2=bell(x,-.0775,.0040),lm=bell(x,-.0702,.0016);if(Y<0){y-=(.0048*l1+.0052*l2-.0030*lm)*lz} // lèvres
+    if(x<-.050)x=-.050+(x+.050)*(1-.58*sm(-.078,.012,y)); // bord de la mâchoire : il remonte du menton vers l'oreille
     p.setXYZ(i,x,y,z);
     const edge=.36-.95*Math.max(0,Y)+.10*Math.max(0,-Y),cq=sm(edge-.012,edge+.012,X),C0=skin.clone();
-    if(Y<-.3){C0.lerp(lipc,clamp((l1+l2)*1.1,0,1)*sm(.25,.62,lz)*.85);C0.lerp(brow,lm*sm(.3,.7,lz)*.45);C0.lerp(brow,.75*bell(X,.235,.022)*sm(.14,.22,az)*(1-sm(.52,.62,az)))}
+    if(Y<-.3){C0.lerp(lipc,clamp((l1+l2)*1.1,0,1)*sm(.25,.62,lz)*.85);C0.lerp(brow,lm*sm(.3,.7,lz)*.45);C0.lerp(brow,.75*bell(x,.0205,.0028)*sm(.14,.22,az)*(1-sm(.52,.62,az)))}
     C0.lerp(cap,cq);c.set([C0.r,C0.g,C0.b],i*3)}
   geo.setAttribute('color',new THREE.BufferAttribute(c,3));geo.computeVertexNormals();g.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5})));
   const sk=new THREE.MeshStandardMaterial({color:skin,roughness:.58}),dk=new THREE.MeshStandardMaterial({color:'#0b1a24',roughness:.12,metalness:.45});
-  for(const z of[-1,1]){const l=sphere(1,.0165,.0095,.024,dk,g,.010,-.0885,z*.0315);l.rotation.y=0;l.rotation.x=z*.28;
-    const e=new THREE.Group();e.position.set(-.008,.010,z*(f?.072:.0765));e.rotation.set(z*.30,0,.18);const o=new THREE.Mesh(new THREE.TorusGeometry(.021,.0052,10,26),sk);o.scale.set(1.25,.78,1);e.add(o);sphere(1,.022,.014,.0045,sk,e,0,0,-z*.002);sphere(1,.008,.007,.006,sk,e,-.023,-.003,0);g.add(e)}
-  sphere(1,.004,.004,.012,dk,g,.014,-.0995,0);
-  g.userData.mouth=sphere(1,.01,.006,.016,new THREE.MeshStandardMaterial({color:'#4a1016',roughness:.7}),g,-.0575,-.0865,0);
-  const st=new THREE.Mesh(new THREE.TorusGeometry(1,.035,6,48),dk);st.rotation.y=Math.PI/2;st.scale.set(.079,.1,.1);st.scale.set(f?.0755:.0805,.101,.09);st.position.x=.014;g.add(st);
+  for(const z of[-1,1]){const l=sphere(1,.0165,.0095,.024,dk,g,-.0005,-.0900,z*.0315);l.rotation.y=0;l.rotation.x=z*.28;
+    const e=new THREE.Group();e.position.set(-.017,.022,z*(f?.072:.0765));e.rotation.set(z*.30,0,.18);const o=new THREE.Mesh(new THREE.TorusGeometry(.021,.0052,10,26),sk);o.scale.set(1.38,.84,1);e.add(o);sphere(1,.022,.014,.0045,sk,e,0,0,-z*.002);sphere(1,.008,.007,.006,sk,e,-.023,-.003,0);g.add(e)}
+  sphere(1,.004,.004,.012,dk,g,.002,-.0985,0);
+  g.userData.mouth=sphere(1,.01,.006,.016,new THREE.MeshStandardMaterial({color:'#4a1016',roughness:.7}),g,-.0700,-.0895,0);
+  const st=new THREE.Mesh(new THREE.TorusGeometry(1,.035,6,48),dk);st.rotation.y=Math.PI/2;st.scale.set(.079,.1,.1);st.scale.set(f?.0755:.0805,.101,.09);st.position.x=.002;g.add(st);
   if(f)sphere(1,.04,.035,.045,new THREE.MeshStandardMaterial({color:cap,roughness:.5}),g,.075,.085,0);
   body.add(g);return g}
 function setSex(s){sex=s;const q=SEXES[s];skin=col(q.skin);suit=col(q.suit);[...hands,...toes].forEach(h=>body.remove(h));toes=[mkToes(1),mkToes(-1)];if(head)body.remove(head);hands=[mkHand(1,s=='f'),mkHand(-1,s=='f')];head=mkHead(s=='f');
@@ -237,6 +244,11 @@ const mix=(c,t,a)=>tint&&a>0?c.clone().lerp(t,a):c;
 // respiration : la tête tourne quand le bras de ce côté commence à tirer ; en rattrapé elle revient trop tard
 const breathAmt=p=>{if(!breath)return 0;if(mode==3){const u=mod(p-(breath>0?0:.5)-.3)+.3;return sm(.38,.55,u)*(1-sm(.69,.85,u))}const u=mod(p-(breath>0?0:.5)-.4)+.4;return mode?sm(.56,.74,u)*(1-sm(.94,1.10,u)):sm(.51,.68,u)*(1-sm(.80,.96,u))};
 const front=k=>!!breath&&k==(breath>0?1:0), tm=k=>mode==1&&front(k)?2:mode; // k : 0 droite, 1 gauche ; front = bras devant pendant la respiration
+// allure visée (secondes aux 100 m). Sous 1:20 : battement 2 temps symétrique, cadence qui descend de 36 à 32 (Sun Yang) cycles/min entre 1:20 et 1:10. Le battement 4 temps reste codé mais désactivé (four)
+let pace=111;const four=()=>false,PK=()=>111/pace,N25=()=>{const v=100/pace,K=[[100/110,10.8],[100/91,11],[100/80,12]];if(v<=K[0][0])return 10.8;const i=v<K[1][0]?0:1,[a,x]=K[i],[b,y]=K[i+1];return x+(y-x)*clamp((v-a)/(b-a),0,1)},LCY=()=>25/N25(),CYC=()=>pace<80?60/(31.9+4.1*clamp((pace-70)/10,0,1)):LCY()*pace/100; // Garmin : 32 longueurs d'un 800 m (10,8 cycles par 25 m vers 1:50, 11 vers 1:31) et une longueur à 1:20 (12)
+const kickEv=k=>{const m=j=>KICK[tm(j)]-.01+(j?0:.5),T=breath<0?0:1;return!four()?[m(k)]:k==T?[m(k),m(k)+.32]:[m(k),m(T)+.16]};
+const kickV=(p,k)=>{const e=kickEv(k);if(e.length<2)return[mod(p-e[0]),0];const a=mod(p-e[0]),b=mod(p-e[1]),i=a<b?0:1,u=i?b:a,d=mod(e[1-i]-e[i]),B=.10;return[u<B?u/B*.17:.17+(u-B)/(d-B)*.83,i]};
+const kicking=(p,k)=>kickV(p,k)[0]<.13;
 const FLEX=[1,.5,.05],KICKF=[1,.68,.30],ANKD=[0,.04,.11];let ankle=0; // 0 souple, 1 moyenne, 2 raide : force du battement et freinage ajouté
 const WRIST=18; // pli du poignet au début de l'appui, en degrés
 let shy=0; // 0 complète, 1 gauche en retrait, 2 les deux en retrait
@@ -247,7 +259,7 @@ function neckPose(ps){const P=torso.p,f=sex=='f',k=f?.93:1,at0=head.rotation.x,n
   const un=(y,z)=>[y*Math.cos(ps)+z*Math.sin(ps),-y*Math.sin(ps)+z*Math.cos(ps)];
   for(let j=0;j<SEG;j++){const t=j/SEG*2*Math.PI,c=Math.cos(t),s=Math.sin(t),a=(n+j)*3,b=(n-SEG+j)*3;
     const B=un(P[a+1]-y0,P[a+2]-z0),T=un(P[a+1]-P[b+1],P[a+2]-P[b+2]),tl=.045/Math.hypot(P[a]-P[b],T[0],T[1]),fr=Math.max(0,-s),bk=Math.max(0,s);
-    const hx=(-.060-.041*fr+.046*bk)*head.scale.x,hy=(s<0?s*.050:s*.073)*head.scale.y,hz=c*.054*k*head.scale.z; // contour sous la mâchoire, repère de la tête
+    const hx=(-.066-.044*fr+.052*bk)*head.scale.x,hy=(s<0?s*.052:s*.073)*head.scale.y,hz=c*.054*k*head.scale.z; // contour sous la mâchoire, repère de la tête
     const X1=head.position.x+hx*cz-hy*sz,Y1=hx*sz+hy*cz;
     const vx=(.85-.62*fr+.15*bk)*.075,vy=(-.95*fr**1.5+.10*bk)*.075,vz=c*.25*.075;
     for(let i=0;i<NK;i++){const q=i/(NK-1),q2=q*q,q3=q2*q,h0=2*q3-3*q2+1,h1=q3-2*q2+q,h2=3*q2-2*q3,h3=q3-q2,w=Math.sin(Math.PI*q);
@@ -324,7 +336,7 @@ function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,Bp=breathAmt(p),ps=roll
     g.position.copy(wr);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F,Y,Z));g.userData.m.color.copy(mix(skin,tc,ta));
   });
   /* jambes : 0 = droite (avec la main gauche), 1 = gauche (avec la main droite) */
-  [1,-1].forEach((sd,k)=>{const v=mod(p-KICK[tm(k)]+.01-(k?0:.5)),th=spline(LT,LK,v,0)*D,kn=spline(LT,LK,v,1)*D,on=sm(0,.02,v)*(1-sm(.12,.17,v));
+  [1,-1].forEach((sd,k)=>{const[v,xk]=kickV(p,k),fk=four(),th=(spline(LT,LK,v,0)*(fk?.72:1)-(fk?1:0))*D,kn=spline(LT,LK,v,1)*(fk?.48:1)*D,on=sm(0,.02,v)*(1-sm(.12,.17,v));
     const lat=V(0,-Math.sin(ph),Math.cos(ph)),up=V(0,Math.cos(ph),Math.sin(ph)),hp=at(.985,0,sd*q.hip,ph);
     const dir=a=>V(-Math.cos(a),0,0).addScaledVector(up,-Math.sin(a)),thL=.455,shL=.45,ba=th-kn;
     let c=hp.clone(),last=0;const up2=bell(v,.34,.12),fx=FLEX[ankle],fo=ba+.72-.68*fx-on*(.06+.17*fx)+up2*.14*fx,tip=-on*.26*fx+up2*.16*fx; // cheville : souple, le pied suit l'eau ; raide, il reste en crochet
@@ -336,7 +348,7 @@ function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,Bp=breathAmt(p),ps=roll
       if(!fast)legs[k].ring(i,c.clone().add(conv),lat,W,lerpT(LR,l,1)*b,lerpT(LR,l,2)*b,mix(sex=='h'&&l<.30||sex=='f'&&l<.05?suit:skin,C.go,.8*on*sm(.34,.5,l)),0,(cc,z)=>(z>0?z:0)*(.013*bell(l,.60,.075)+.006*bell(l,.22,.10)+.017*bell(l,.935,.022))+(z<0?-z:0)*(.009*bell(l,.20,.11)+.006*bell(l,.455,.022)+.005*bell(l,.99,.04))+Math.abs(cc)*.006*bell(l,.905,.014));
       if(!fast&&i==NL-3){const g=toes[k];g.position.copy(c).add(conv);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(T,W,T.clone().cross(W)));g.userData.m.color.copy(mix(skin,C.go,.8*on))}
       if(i==NL-5)anchors['l'+k]=c.clone().add(conv)}
-    anchors['g'+k]=.55*KICKF[ankle]*Math.sin(Math.PI*clamp(v/.14,0,1))**2;if(!fast)legs[k].done()});
+    anchors['g'+k]=(xk?.42:.55)*KICKF[ankle]*Math.sin(Math.PI*clamp(v/.14,0,1))**2;if(!fast)legs[k].done()});
   if(fast)return;
   /* tête */
   const Ba=breathAmt(p),br=-breath*97*D*Ba;head.userData.mouth.scale.set(.0115*Ba+.0001,.006,.0165*(.5+.5*Ba));head.userData.mouth.visible=Ba>.25;
@@ -346,7 +358,7 @@ const GN=9,gapOn={v:true},GC=['#1fc95a','#ffc928','#ff1238','#ff7a1a','#4f8dff']
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false,depthTest:false,fog:false}));m.frustumCulled=false;m.renderOrder=7;
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,8),new THREE.MeshBasicMaterial({fog:false,depthTest:false,transparent:true}));b.renderOrder=8;const dot=new THREE.Mesh(new THREE.SphereGeometry(.013,14,10),new THREE.MeshBasicMaterial({fog:false,depthTest:false,transparent:true}));dot.renderOrder=9;S.add(m,b,dot);return{m,b,dot,g,cm:0,mid:V(0,0,0)}});
 function gaps(p){if(typeof gapM=='undefined')return;[1,-1].forEach((sd,k)=>{const o=gapM[k],s=anchors['s'+k],el=anchors['e'+k],w=anchors['w'+k],P=o.g.attributes.position,rad=.061*scale*SEXES[sex].arm,dir=el.clone().sub(s);
-  const eB=front(k)?sm(.15,.75,breathAmt(p)):0,face0=x=>V(x,-.052+.02*x,sd*.067*Math.sqrt(Math.max(.05,1-(x/.122)**2))*(x<0?1+x*2.4:1)),face=x=>face0(x).lerp(V(-.008+(x+.03)*.9,.010,sd*.079),eB).applyMatrix4(head.matrix);
+  const eB=front(k)?sm(.15,.75,breathAmt(p)):0,face0=x=>V(x,-.052+.02*x,sd*.067*Math.sqrt(Math.max(.05,1-(x/.122)**2))*(x<0?1+x*2.4:1)),face=x=>face0(x).lerp(V(-.017+(x+.03)*.9,.022,sd*.079),eB).applyMatrix4(head.matrix);
   let best=9,A,B;const ck=face(-.018);
   for(let i=0;i<GN;i++){const t=i/(GN-1),h=face(-.085+.14*t),c=s.clone().addScaledVector(dir,(.05+.62*t)),n=h.clone().sub(c),d=n.length(),e=c.addScaledVector(n,Math.min(1,rad/d));
     P.setXYZ(2*i,h.x,h.y,h.z);P.setXYZ(2*i+1,e.x,e.y,e.z)}
@@ -358,26 +370,34 @@ function gaps(p){if(typeof gapM=='undefined')return;[1,-1].forEach((sd,k)=>{cons
 setSex('h');
 
 /* ---------- Appuis et vitesse : modèle simplifié, m.dV/dt = appuis - freinage ---------- */
-const NS=240,CY=60/23,KD=.5,PUSH=.62,SHORT=.20;let sim;
-function simulate(){const K=['a0','a1','l0','l1'],s={P:{},F:{},v:[],x:[],a:[],e:[]};for(const k of K){s.P[k]=[];s.F[k]=[]}
+const NS=240,KD=.5,SHORT=.20;let sim,CY=60/23,PUSH=.503;const memo={};
+function forces(){const K=['a0','a1','l0','l1'],key=[mode,accel,ankle,shy,breath,sex,four()].join();if(memo.key==key)return memo.s;const s={P:{},F:{},e:[]};for(const k of K){s.P[k]=[];s.F[k]=[]}
   for(let i=0;i<NS;i++){pose(i/NS,true);for(const k of K){s.P[k].push(anchors[k].clone());s.F[k].push(anchors[(k[0]=='a'?'f':'g')+k[1]])}s.e.push(Math.max(...[0,1].map(k=>{const w=arm(mod(i/NS-(k?.5:0)),tm(k));return sm(.38,.66,w[0])*(1-sm(-.02,.06,w[1]))})))}
-  let v=.9;const dt=CY/NS;for(let c=0;c<12;c++){let x=0;for(let i=0;i<NS;i++){let f=0;for(const k of K)f+=s.F[k][i];const a=PUSH*f-KD*(1+ANKD[ankle]+SHORT*(1-s.e[i]))*v*v;s.v[i]=v;s.a[i]=a;s.x[i]=x;x+=v*dt;v+=a*dt}s.L=x}
-  s.mean=s.L/CY;sim=s;window.__sim=s}
+  memo.key=key;return memo.s=s}
+function swim(f0,ank){const s={P:f0.P,F:f0.F,e:f0.e,v:[],x:[],a:[]};let v=100/pace;const dt=CY/NS;for(let c=0;c<12;c++){let x=0;for(let i=0;i<NS;i++){let f=0;for(const k in s.F)f+=s.F[k][i];const a=PUSH*f-KD*(1+ANKD[ank]+SHORT*(1-s.e[i]))*v*v;s.v[i]=v;s.a[i]=a;s.x[i]=x;x+=v*dt;v+=a*dt}s.L=x}
+  s.mean=s.L/CY;{let c=0;for(let i=0;i<NS;i++)c+=s.x[i]-s.mean*i*dt;s.c0=c/NS} // avance moyenne sur un nageur à vitesse constante : ramenée à zéro
+  return s}
+// l'effort est réglé pour que le geste recherché tienne l'allure visée ; les défauts sont ensuite nagés avec ce même effort
+function simulate(){CY=CYC();const rk=breath+'|'+four()+'|'+sex;if(memo.rk!=rk){const o=[mode,accel,ankle,shy];mode=accel=ankle=shy=0;memo.ref=forces();memo.rk=rk;[mode,accel,ankle,shy]=o}
+  PUSH=.503*PK()**2;for(let i=0;i<7;i++)PUSH*=(100/pace/swim(memo.ref,0).mean)**2;sim=swim(forces(),ankle);window.__sim=sim;paceInfo()}
+const mmss=x=>{x=Math.round(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+function paceInfo(){$('ttl').textContent='Crawl '+(four()?4:2)+' temps';const real=100/sim.mean;$('pv').textContent=mmss(pace)+' /100 m';$('pi').innerHTML=`${Math.round(60/CY)} cycles par minute, ${fr(sim.L)} m par cycle, puissance ×${fr(PK()**3,1)}. `+(four()?'<b>Battement 4 temps, à la Sun Yang.</b>':'<b>Battement 2 temps, '+(pace<80?'efficacité à la Sun Yang':pace>120?'longueur de cycle gardée à 2,31 m':'cadence de tes longueurs Garmin')+'.</b>')+(real-pace>=1?` Avec ce geste, le même effort donne seulement ${mmss(real)}.`:'')}
 const samp=(A,p)=>{const q=mod(p)*NS,i=Math.floor(q)%NS,j=(i+1)%NS,f=q-Math.floor(q);return A[i]+(A[j]-A[i])*f};
 const distAt=p=>{const n=Math.floor(p),q=(p-n)*NS,i=Math.floor(q),f=q-i,b=i+1<NS?sim.x[i+1]:sim.L;return n*sim.L+sim.x[i]+(b-sim.x[i])*f};
 /* nuages verts : ils restent dans l'eau là où l'appui a été pris */
 const gc=document.createElement('canvas');gc.width=gc.height=64;{const g=gc.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.45,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}
 const gt=new THREE.CanvasTexture(gc),PUFF=18,puffs={};for(const k of['a0','a1','l0','l1'])puffs[k]=Array.from({length:PUFF},()=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:'#19e05a',transparent:true,depthWrite:false,fog:false}));o.renderOrder=6;S.add(o);return o});
-const blue=new THREE.Color('#1593bd'),rose=new THREE.Color('#f58389'),wBlue=new THREE.Color('#9fe3f5'),wRose=new THREE.Color('#ff9aa2');let flow=true;
-function paint(p,D0){const loss=flow?clamp((-samp(sim.a,p)-.04)/.34,0,1):0;S.background.copy(blue).lerp(rose,Math.sqrt(loss)*.8);S.fog.color.copy(S.background);water.material.color.copy(wBlue).lerp(wRose,loss*.9);water.material.opacity=.30+.12*loss;floor.material.color.setRGB(1,1-.26*loss,1-.24*loss);
+const blue=new THREE.Color('#1593bd'),rose=new THREE.Color('#f58389'),wBlue=new THREE.Color('#9fe3f5'),wRose=new THREE.Color('#ff9aa2');let flow=true;const gLo=new THREE.Color('#2be86a'),gHi=new THREE.Color('#003d14'),gVi=new THREE.Color('#7a12e0'); // surface du nuage proportionnelle à la force, allure comprise ; vert clair, vert foncé, puis violet quand elle monte (1:51 : 2,4 au plus ; 1:00 : environ 7)
+
+function paint(p,D0){const loss=flow?clamp((-samp(sim.a,p)/PK()**2-.03)/.28,0,1):0;S.background.copy(blue).lerp(rose,Math.sqrt(loss)*.8);S.fog.color.copy(S.background);water.material.color.copy(wBlue).lerp(wRose,loss*.9);water.material.opacity=.30+.12*loss;floor.material.color.setRGB(1,1-.26*loss,1-.24*loss);
   for(const k in puffs)puffs[k].forEach((o,j)=>{const age=j/PUFF,q=p-age*.30,f=samp(sim.F[k],q),on=flow&&f>.03;o.visible=on;if(!on)return;
     const i=Math.floor(mod(q)*NS)%NS,P=sim.P[k][i],fd=(1-age)**1.3;o.position.set(P.x-(D0-distAt(cyc+q)),Math.min(P.y,-.06),P.z);
-    o.scale.setScalar((.10+.20*Math.sqrt(f))*(1+.7*age));o.material.opacity=clamp(.20+.42*f,0,.75)*fd})}
+    const N=f*PUSH/.503,h=clamp((N-.5)/3,0,1),vi=sm(2.8,6,N);o.scale.setScalar(.27*Math.sqrt(N)*(1+.5*age));o.material.color.copy(gLo).lerp(gHi,h).lerp(gVi,vi);o.material.opacity=clamp(.30+.30*N,0,.92)*fd})}
 
 /* ---------- Commandes ---------- */
 const VIEWS={'Épaule gauche':[.75,-1.3,.42],'Épaule droite':[.75,-1.3,-.42],'Pectoraux':[.22,-1.25,0],'Respiration':[.25,.32,.92],'De 3/4':[2.3,1.0,2.7],'Profil droit':[.05,-.12,3.9],'Profil gauche':[.05,-.12,-3.9],'De face':[3.7,-.1,.02],'Pieds':[-1.0,-.35,1.15],'De dessous':[.0,-1.62,.02],'De dessus':[0,3.9,.02],'De derrière':[-3.9,.2,.02],'Sous l\'eau':[2.1,-.95,2.3]};
 let asp=1,view='Sous l\'eau';
-function go(n){view=n;const v=VIEWS[n],t=V(-.22,-.14,0),f=clamp(1.42/asp,.86,1.9),d=V(...v).sub(V(0,-.1,0));
+function go(n){view=n;const v=VIEWS[n],low=$('ghost').checked&&/Profil|3\/4|eau/.test(n),t=V(-.22,low?-.46:-.14,0),f=clamp(1.42/asp,.86,1.9),d=V(...v).sub(V(0,-.1,0));
   if(n[0]=='É'){const z=V(.16,-.13,n=='Épaule gauche'?-.07:.07);ctl.target.copy(z);cam.position.copy(z).add(V(...v).multiplyScalar(clamp(1.3/asp,.9,1.25)));ctl.update();return}
   if(n=='Respiration'){const z=V(.2,-.05,0);ctl.target.copy(z);cam.position.copy(z).add(V(v[0],v[1],v[2]*(breath<0?-1:1)).multiplyScalar(clamp(1.3/asp,.9,1.25)));ctl.update();return}
   if(n=='Pieds'||n=='Pectoraux'){const z=n=='Pieds'?V(-1.38,-.12,0):V(.02,-.15,0);ctl.target.copy(z);cam.position.copy(z).add(V(...v).multiplyScalar(clamp(1.3/asp,.9,1.25)));ctl.update();return}
@@ -389,25 +409,37 @@ const ro=new ResizeObserver(()=>{size();if(!moved)go(view)});let moved=false;ctl
 
 let t=.02,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=.35;
 const PAL={air:'#4f8dff',long:'var(--long)',wait:'var(--ink);color:#fff',hold:'var(--hold)',go:'var(--push);color:#fff',back:'var(--back)'};
-function curve(){const Y=v=>46-(v-.5)/.72*44;let o='';const n=120;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,va=samp(sim.v,a),vb=i==n-1?sim.v[0]:samp(sim.v,b);o+=`<polygon fill="${vb<va?'#f2a3a5':'#6fce8c'}" points="${a*100},46 ${a*100},${Y(va)} ${b*100+.1},${Y(vb)} ${b*100+.1},46"/>`}
-  return`<div class="row"><span>Vitesse</span><svg viewBox="0 0 100 46" preserveAspectRatio="none" style="width:100%;height:46px;background:#d8eaf0" role="img" aria-label="Vitesse estimée au cours du cycle">${o}</svg></div>`}
+const fr=(x,n=2)=>x.toFixed(n).replace('.',',');
+function curve(){const Y=v=>46-(v/PK()-.45)/.68*44,ym=Y(sim.mean);let o='';const n=120;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,va=samp(sim.v,a),vb=i==n-1?sim.v[0]:samp(sim.v,b);o+=`<polygon fill="${vb<va?'#f2a3a5':'#6fce8c'}" points="${a*100},46 ${a*100},${Y(va)} ${b*100+.1},${Y(vb)} ${b*100+.1},46"/>`}
+  return`<div class="row"><span>Vitesse<br><b id="vn" class="num"></b></span><div class="cv"><svg viewBox="0 0 100 46" preserveAspectRatio="none" role="img" aria-label="Vitesse estimée au cours du cycle">${o}</svg><i style="top:${ym/46*100}%"></i><em style="top:${ym/46*100}%">moyenne ${fr(sim.mean)} m/s</em></div></div>`}
 function bars(){simulate();const row=(n,fn)=>{let o='',a=0,N=400;for(let i=1;i<=N;i++)if(i==N||fn((i+.5)/N)!=fn((a+.5)/N)){const f=fn((a+.5)/N);if(f){const w=(i-a)/N*100;o+=`<i style="left:${a/N*100}%;width:${w}%;background:${PAL[f]}">${f=='air'?'air':n[0]!='P'&&w>((f=='hold'?'appui':NAME[f]).length*6.4+4)/2.66?(f=='hold'?'appui':NAME[f]):''}</i>`;if(f!='air'&&n[0]=='P'&&w>5)o+=`<i style="left:${i/N*100}%">pousse</i>`}a=i}return`<div class="row"><span>${n}</span><div class="bar">${o}</div></div>`};
-  $('time').innerHTML=row('Main droite',p=>phase(p,tm(0)))+row('Pied gauche',p=>kicking(p,tm(1))?'go':'')+row('Main gauche',p=>phase(mod(p-.5),tm(1)))+row('Pied droit',p=>kicking(mod(p-.5),tm(0))?'go':'')+(breath?row('Tête tournée',p=>breathAmt(p)>.3?'air':''):'')+curve()+'<div class="scrub" id="scrub"><div id="head"></div></div>';
+  $('time').innerHTML=row('Main droite',p=>phase(p,tm(0)))+row('Pied gauche',p=>kicking(p,1)?'go':'')+row('Main gauche',p=>phase(mod(p-.5),tm(1)))+row('Pied droit',p=>kicking(p,0)?'go':'')+(breath?row('Tête tournée',p=>breathAmt(p)>.3?'air':''):'')+curve()+'<div class="scrub" id="scrub"><div id="head"></div></div>';
   const s=$('scrub'),mv=e=>{const b=s.getBoundingClientRect();t=clamp((e.clientX-b.left)/b.width,0,.9999);play(false)};s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>{if(e.buttons)mv(e)}}
 function play(v){playing=v;$('pp').textContent=v?'Pause':'Lecture'}
 function spd(){speed=+$('speed').value;$('sv').textContent='×'+speed.toFixed(2).replace('.',',')}
-$('speed').oninput=spd;$('pp').onclick=()=>play(!playing);const step=d=>{play(false);t=mod(t+d)};$('prev').onclick=()=>step(-.01);$('next').onclick=()=>step(.01);
+$('speed').oninput=spd;let pr=0;$('pace').oninput=()=>{pace=190-$('pace').value;$('pace').setAttribute('aria-valuetext',mmss(pace));if(!pr)pr=requestAnimationFrame(()=>{pr=0;bars()})};$('pp').onclick=()=>play(!playing);const step=d=>{play(false);t=mod(t+d)};$('prev').onclick=()=>step(-.01);$('next').onclick=()=>step(.01);
 $('key').onclick=()=>{play(false);t=mode==3?(t>.05&&t<.5?.93:.43):mode?(t<.4||t>.9?.70:.20):(t>.02&&t<.5?.545:.045)};
-$('mode').onchange=e=>{mode=+e.target.value;bars()};$('accel').onchange=e=>{accel=+e.target.value;bars()};$('ankle').onchange=e=>{ankle=+e.target.value;bars()};$('shy').onchange=e=>{shy=+e.target.value;bars()};$('gap').onchange=e=>gapOn.v=e.target.checked;$('flow').onchange=e=>flow=e.target.checked;$('sex').onchange=e=>{setSex(e.target.value);simulate()};$('breath').onchange=e=>{breath=+e.target.value;bars();if(view=='Respiration'&&!moved)go(view)};
+$('mode').onchange=e=>{mode=+e.target.value;bars()};$('accel').onchange=e=>{accel=+e.target.value;bars()};$('ankle').onchange=e=>{ankle=+e.target.value;bars()};$('shy').onchange=e=>{shy=+e.target.value;bars()};$('gap').onchange=e=>gapOn.v=e.target.checked;$('ghost').onchange=()=>{if(!moved)go(view)};$('flow').onchange=e=>flow=e.target.checked;$('sex').onchange=e=>{setSex(e.target.value);simulate()};$('breath').onchange=e=>{breath=+e.target.value;bars();if(view=='Respiration'&&!moved)go(view)};
 $('tint').onchange=e=>tint=e.target.checked;$('water').onchange=e=>water.visible=e.target.checked;
 addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==' '){e.preventDefault();play(!playing)}if(e.key=='ArrowRight')step(.01);if(e.key=='ArrowLeft')step(-.01)});
-const tg={};for(const k of['a0','a1','l0','l1','o0','o1']){const d=document.createElement('div');d.className='tag';d.hidden=true;stage.appendChild(d);tg[k]=d}
+const tg={};for(const k of['a0','a1','l0','l1','o0','o1','g']){const d=document.createElement('div');d.className='tag';d.hidden=true;stage.appendChild(d);tg[k]=d}
+// nageur fantôme : même geste à vitesse constante, affiché sous le nageur. Son écart est grossi 10 fois, car il ne fait que quelques centimètres
+const GX=10,GY=-.86,gMat=new THREE.MeshLambertMaterial({color:'#5f7d88',emissive:'#dff3fa',emissiveIntensity:.62,transparent:true,opacity:.36}),gDep=new THREE.MeshBasicMaterial({colorWrite:false}),rod=new THREE.Mesh(new THREE.BoxGeometry(.008,1.12,.008),new THREE.MeshBasicMaterial({color:'#ffffff',fog:false}));rod.visible=false;S.add(rod);
+function ghost(){const d=tg.g,dir=cam.position.clone().sub(ctl.target),far=dir.length(),on=$('ghost').checked&&far>2&&Math.abs(dir.y)/far<.62&&Math.abs(dir.z)/far>.3;if(!on){d.hidden=true;return} // masqué en gros plan, de face, de dessus et de dessous
+  const lead=samp2(t),off=-lead*GX,vis=S.children.map(o=>o.visible),bg=S.background;
+  S.children.forEach(o=>{if(o!==body&&!o.isLight)o.visible=false});S.background=null;S.overrideMaterial=gDep;body.position.set(off,GY,0);R.autoClear=false;R.render(S,cam);S.overrideMaterial=gMat;R.render(S,cam); // d'abord la profondeur seule : on ne voit ensuite que la peau de devant, jamais un membre à travers le corps
+  S.overrideMaterial=null;body.visible=false;rod.visible=true;rod.position.set(head.position.x+.13+off,-.42,0);R.render(S,cam);
+  R.autoClear=true;body.position.set(0,0,0);S.background=bg;S.children.forEach((o,i)=>o.visible=vis[i]);
+  const cm=lead*100,x=Math.abs(cm)<.15?'Nageur à égalité':'Nageur en '+(cm>0?'avance':'retard')+' : '+fr(Math.abs(cm),1)+' cm';d.hidden=!$('tags').checked;if(d.textContent!=x)d.textContent=x;
+  const v=V(-.35,GY-.20,0).project(cam),w=stage.clientWidth,h=stage.clientHeight;d.style.background=cm>=.15?'#137a38':cm<=-.15?'#b3262e':'#fff';d.style.color=Math.abs(cm)<.15?'#06283d':'#fff';d.style.transform=`translate(${clamp((v.x+1)/2*w-d.offsetWidth/2,4,w-d.offsetWidth-4)}px,${clamp((1-v.y)/2*h,46,h-84)}px)`}
+const samp2=p=>distAt(p)-sim.mean*CY*p-sim.c0;
 function gapTag(k){const o=gapM[k],d=tg['o'+k];if(!o.m.visible||o.w<.6||!$('tags').checked){d.hidden=true;return}d.hidden=false;const x=o.br?(o.cm<2.5?(mode==1?'Contact oreille tenu trop longtemps':'Contact oreille'):'Respiration : écart normal'):o.cm<1.5?'Contact':'Ouverture '+Math.round(o.cm)+' cm';if(d.textContent!=x)d.textContent=x;
   const c=o.br?(mode==1?['#ff7a1a','#06283d']:['#2459c9','#fff']):o.q<.25?['#137a38','#fff']:o.q<.75?['#ffc928','#06283d']:['#b3262e','#fff'];d.style.background=c[0];d.style.color=c[1];const v=o.mid.clone().project(cam),w=stage.clientWidth,h=stage.clientHeight;
   d.style.transform=`translate(${clamp((v.x+1)/2*w-d.offsetWidth/2,4,w-d.offsetWidth-4)}px,${clamp((1-v.y)/2*h-92,46,h-90)}px)`}
 function tag(k,txt,cls){const d=tg[k];if(!txt||!$('tags').checked){d.hidden=true;return}d.hidden=false;if(d.textContent!=txt)d.textContent=txt;d.className='tag '+cls;
   const v=anchors[k].clone().project(cam),w=stage.clientWidth,h=stage.clientHeight;const o=V(.1,-.1,0).project(cam),ax=(v.x+1)/2*w,ay=(1-v.y)/2*h;let dx=ax-(o.x+1)/2*w,dy=ay-(1-o.y)/2*h;const q=Math.hypot(dx,dy)||1;dx/=q;dy/=q;const X=clamp(ax+dx*(24+d.offsetWidth/2)-d.offsetWidth/2,4,w-d.offsetWidth-4),Y=clamp(ay+dy*34-12,46,h-90);d.style.transform=`translate(${X}px,${Y}px)`}
 function caption(p){const k=p<.5?0:1,A=k?'gauche':'droite',B=k?'droit':'gauche',u=p-(k?.5:0);
+  if(four()&&!mode){const T=breath<0?1:0;if(k==T&&u<.44)return`Trois battements secs, pied ${B}, pied ${k?'gauche':'droit'}, pied ${B}, pendant que le bras ${k?'gauche':'droit'} glisse devant.`;if(k!=T&&u<.14)return`${breath?'Côté respiration : un':'Un'} seul battement, du pied ${B}, à l'entrée de la main ${A}.`}
   if(breathAmt(p)>.3){const g=breath>0?'gauche':'droit',w=mod(p-(breath>0?.5:0));
     if(mode==3)return`Respiration : la tête suit une traction partie trop tôt, pendant que l'autre main est encore en l'air.`;
     return mode?`Respiration : l'oreille reste posée sur l'épaule et le bras ${g} ${w>.5&&w<.9?'démarre enfin, trop tard':'reste tendu et attend encore plus longtemps'}.`:w<.3?`Respiration : la bouche sort dans le creux de la vague et l'oreille se pose sur l'épaule. Le bras ${g} reste long, sans forcer.`:`La tête revient et le bras ${g} prend déjà son appui.`}
@@ -416,17 +448,18 @@ function caption(p){const k=p<.5?0:1,A=k?'gauche':'droite',B=k?'droit':'gauche',
   return u<.17?`Temps mort : la main ${A} s'allonge, mais le bras ${B} attend encore devant. Rien ne propulse.`:u<.34?`Le bras ${B} tire et le pied ${B} pousse, trop tard pour aider l'allongement.`:`Le bras ${k?'gauche':'droit'} reste tendu et attend le retour de l'autre main.`}
 spd();bars();play(playing);$('msg').remove();
 let old=performance.now(),cyc=0,lastT=t,wt=0;
-function frame(now){const dt=Math.min(.1,(now-old)/1000);old=now;if(playing){t+=dt*speed*23/60;wt+=dt*speed;if(t>=1){t-=1}}
+function frame(now){const dt=Math.min(.1,(now-old)/1000);old=now;if(playing){t+=dt*speed/CY;wt+=dt*speed;if(t>=1){t-=1}}
   let dd=t-lastT;if(dd<-.5)cyc++;else if(dd>.5)cyc--;lastT=t;
   pose(t);const dist=distAt(cyc+t);paint(t,dist);
   tex.offset.x=dist%1;marks.position.x=-(((dist%2)+2)%2);
   const P=wg.attributes.position,Bq=breathAmt(t);for(let i=0;i<P.count;i++){const X=P.getX(i)+dist,Z=P.getZ(i);P.setY(i,surf(P.getX(i),Z,dist,wt,Bq))}P.needsUpdate=true;wg.computeVertexNormals();
   ctl.update();floor.visible=line.visible=cam.position.y>-1.7;lanes[1].visible=cam.position.z<1.2;lanes[0].visible=cam.position.z>-1.2;
-  const face=cam.position.x>1.2&&Math.abs(cam.position.z)<.9,a=phase(t,tm(0)),b=phase(mod(t-.5),tm(1));const ea=mode==3&&a=='go'&&t<.5,eb=mode==3&&b=='go'&&mod(t-.5)<.5;tag('a0','D '+NAME[a]+(ea?' trop tôt':''),a);tag('a1','G '+NAME[b]+(eb?' trop tôt':''),b);tag('l1',!face&&kicking(t,tm(1))&&(ankle==2?'Pied G raide : pousse peu':(mode==3?'Pied G pousse trop tôt':'Pied G pousse')),'go');tag('l0',!face&&kicking(mod(t-.5),tm(0))&&(ankle==2?'Pied D raide : pousse peu':(mode==3?'Pied D pousse trop tôt':'Pied D pousse')),'go');
+  const face=cam.position.x>1.2&&Math.abs(cam.position.z)<.9,a=phase(t,tm(0)),b=phase(mod(t-.5),tm(1));const ea=mode==3&&a=='go'&&t<.5,eb=mode==3&&b=='go'&&mod(t-.5)<.5;tag('a0','D '+NAME[a]+(ea?' trop tôt':''),a);tag('a1','G '+NAME[b]+(eb?' trop tôt':''),b);tag('l1',!face&&kicking(t,1)&&(ankle==2?'Pied G raide : pousse peu':(mode==3?'Pied G pousse trop tôt':'Pied G pousse')),'go');tag('l0',!face&&kicking(t,0)&&(ankle==2?'Pied D raide : pousse peu':(mode==3?'Pied D pousse trop tôt':'Pied D pousse')),'go');
   gapTag(0);gapTag(1);$('head').style.left=t*100+'%';const cp=caption(t);if($('cap').textContent!=cp)$('cap').textContent=cp;
-  R.render(S,cam);requestAnimationFrame(frame)}
+  $('vn').textContent=fr(samp(sim.v,t))+' m/s';
+  R.render(S,cam);ghost();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__mouth=p=>{pose(p);const m=V(-.0575,-.09,0).applyMatrix4(head.matrix);return[m.y*100,(m.y-surf(m.x,m.z,0,0,breathAmt(p)))*100,breathAmt(p)]};window.__marge=p=>{pose(p);const m=V(-.0575,-.09,0).applyMatrix4(head.matrix);let a=9;for(let d=0;d<6;d+=.07)for(let w=0;w<6.3;w+=.3)a=Math.min(a,m.y-surf(m.x,m.z,d,w,breathAmt(p)));return a*100};window.__elb=p=>{pose(p,true);return anchors.b0};window.__ang=(p)=>{pose(p,true);return[anchors.c0,anchors.c1]};window.__dbg={set(o){if(o.cam){moved=true;ctl.target.set(...o.tgt);cam.position.set(...o.cam);ctl.minDistance=.2}if('t'in o){t=o.t;play(false)}if(o.view){moved=false;go(o.view)}if('mode'in o){mode=o.mode;$('mode').value=mode;bars()}if(o.sex){$('sex').value=o.sex;setSex(o.sex)}if('ankle'in o){ankle=o.ankle;bars()}if('shy'in o)shy=o.shy;if('accel'in o){accel=o.accel;bars()}if('breath'in o){breath=o.breath;bars()}}};
+window.__prof=()=>{const q=head.children[0].geometry.attributes.position,o=[];for(let i=0;i<q.count;i++)if(Math.abs(q.getZ(i))<.0012&&q.getY(i)<.0)o.push([q.getX(i),q.getY(i)]);return o};window.__mouth=p=>{pose(p);const m=V(-.0700,-.092,0).applyMatrix4(head.matrix);return[m.y*100,(m.y-surf(m.x,m.z,0,0,breathAmt(p)))*100,breathAmt(p)]};window.__marge=p=>{pose(p);const m=V(-.0700,-.092,0).applyMatrix4(head.matrix);let a=9;for(let d=0;d<6;d+=.07)for(let w=0;w<6.3;w+=.3)a=Math.min(a,m.y-surf(m.x,m.z,d,w,breathAmt(p)));return a*100};window.__elb=p=>{pose(p,true);return anchors.b0};window.__ang=(p)=>{pose(p,true);return[anchors.c0,anchors.c1]};window.__dbg={set(o){if(o.cam){moved=true;ctl.target.set(...o.tgt);cam.position.set(...o.cam);ctl.minDistance=.2}if('t'in o){t=o.t;play(false)}if(o.view){moved=false;go(o.view)}if('mode'in o){mode=o.mode;$('mode').value=mode;bars()}if(o.sex){$('sex').value=o.sex;setSex(o.sex)}if(o.pace){pace=o.pace;$('pace').value=190-pace;bars()}if('ankle'in o){ankle=o.ankle;bars()}if('shy'in o)shy=o.shy;if('accel'in o){accel=o.accel;bars()}if('breath'in o){breath=o.breath;bars()}}};
 }
 try{if(!window.THREE)throw 0;start()}catch(e){console.error(e);const m=$('msg');if(m)m.textContent="La 3D n'a pas pu démarrer. Recharge la page ou essaie un autre navigateur (WebGL est nécessaire)."}
 }
