@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crawl 2 temps en 3D</title>
-<meta name="claude:search" content="Animation 3D interactive du crawl à deux temps. On tourne autour du nageur, on règle la vitesse, on met en pause et on avance image par image. Nageur homme ou femme, comparaison entre le geste recherché et le crawl rattrapé avec temps mort, frise de synchronisation bras et pieds.">
+<meta name="claude:search" content="Animation 3D interactive du crawl à deux temps. On tourne autour du nageur, on règle la vitesse, on met en pause et on avance image par image. Nageur homme ou femme, comparaison entre le geste recherché le crawl rattrapé avec temps mort et le crawl anticipé, où la traction part trop tôt, frise de synchronisation bras et pieds.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
 <style>
 :root{color-scheme:light;--ink:#06283d;--pool:#0b7fab;--deep:#075a7d;--tile:#eaf7fb;--go:#e8401c;--long:#ffc928;--hold:#6cc5e0;--back:#c3d3da;--push:#137a38}
@@ -53,7 +53,7 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 <label class="speed"><span>Vitesse : <b id="sv"></b></span><input id="speed" type="range" min="0.05" max="1.5" step="0.05" value="0.35"></label></div>
 <div class="time" id="time"></div>
 <div class="opts">
-<label>Geste<select id="mode"><option value="0">Recherché</option><option value="1">Rattrapé</option></select></label>
+<label>Geste<select id="mode"><option value="0">Recherché</option><option value="1">Rattrapé, trop tard</option><option value="3">Anticipé, trop tôt</option></select></label>
 <label>Accélération de la main<select id="accel"><option value="0">Progressive</option><option value="1">Constante</option><option value="2">Brusque au début</option></select></label>
 <label>Avance de l'épaule<select id="shy"><option value="0">Complète</option><option value="1">Gauche en retrait</option><option value="2">Les deux en retrait</option></select></label>
 <label>Souplesse du pied<select id="ankle"><option value="0">Souple</option><option value="1">Moyenne</option><option value="2">Raide</option></select></label>
@@ -62,7 +62,7 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 <p class="note"><b style="color:var(--push)">Vert dans l'eau :</b> un appui se crée. Plus le nuage est grand et dense, plus l'appui est fort. <b style="color:#b3262e">Eau rougie :</b> le nageur perd de la vitesse. Avec un pied raide, les orteils restent en crochet : le battement pousse moins et freine.</p>
 <p class="note"><b>Entre la tête et l'épaule :</b> la surface colorée montre l'ouverture du bras qui s'allonge. Le point marque la pommette. Surface verte : l'épaule vient la toucher. Jaune puis rouge, elle est restée en arrière. Pendant la respiration, bleue : l'écart est normal. Orange : l'épaule est collée de force et le bras attend.</p>
 <div class="chk"><label><input type="checkbox" id="flow" checked>Eau verte et rouge</label><label><input type="checkbox" id="gap" checked>Ouverture tête-épaule</label><label><input type="checkbox" id="tags" checked>Étiquettes</label><label><input type="checkbox" id="tint" checked>Membres colorés</label><label><input type="checkbox" id="water" checked>Surface de l'eau</label></div>
-<p class="note">Un doigt pour tourner, deux doigts pour zoomer ou déplacer. Vitesse ×1 = 23 cycles par minute. Modèle pédagogique : l'appui dépend de l'orientation de la paume, de la vitesse de la main et de son accélération. Force et vitesse sont estimées, pas mesurées sur ta nage.</p>
+<p class="note">Un doigt pour tourner, deux doigts pour zoomer ou déplacer. Vitesse ×1 = 23 cycles par minute. Modèle pédagogique : l'appui dépend de l'orientation de la paume, de la vitesse de la main et de son accélération. Sans bras allongé devant, le corps freine un peu plus. Force et vitesse sont estimées, pas mesurées sur ta nage.</p>
 </section></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -75,8 +75,9 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), mod=x=>((x%1)+1)%1, sm=(a,b,x)=>
 const TIMES=[
  [0,.10,.20,.32,.42,.50,.58,.66,.72,.765,.80,.87,.94],   // recherché : traction à 0,50 = entrée de l'autre main
  [0,.08,.16,.56,.63,.68,.725,.77,.81,.84,.865,.91,.955], // rattrapé : le bras attend l'autre
- [0,.08,.16,.615,.675,.72,.76,.80,.835,.86,.885,.925,.965]];// rattrapé + respiration : il attend encore plus
-const KICK=[0,.17,.21]; // départ du coup de pied après l'entrée de la main opposée
+ [0,.08,.16,.615,.675,.72,.76,.80,.835,.86,.885,.925,.965], // rattrapé + respiration : il attend encore plus
+ [0,.09,.16,.21,.29,.36,.44,.51,.565,.61,.65,.77,.90]];// anticipé : la traction part avant l'entrée de l'autre main
+const KICK=[0,.17,.21,-.14]; // départ du coup de pied après l'entrée de la main opposée
 // poignet (x avant, y monde, z extérieur) ; doigts ; paume ; direction du coude
 const ARM=[
  [.47,-.01,.20,  .85,-.5,0,    -.5,-.85,0,   0,1,.45],
@@ -106,9 +107,9 @@ let accel=0; // 0 progressive, 1 constante, 2 brusque : vitesse de la main penda
 const ACC=[[.5,1],[1,0],[1.6,-1.2]];
 const pull=(u,m)=>(u-TIMES[m][5])/(TIMES[m][9]-TIMES[m][5]);
 const arm=(u,m)=>{const q=pull(u,m);if(q>0&&q<1){const[a,b]=ACC[accel];u=TIMES[m][5]+(TIMES[m][9]-TIMES[m][5])*(a*q+b*q*q/2)}const r=[];for(let c=0;c<12;c++)r.push(spline(TIMES[m],ARM,u,c));return r};
-const roll=(p,m)=>{const q=mod(p-(m?.10:0)),s=Math.sin(2*Math.PI*(q-.035));return 40*D*Math.tanh(1.7*s)/Math.tanh(1.7)};
+const roll=(p,m)=>{const q=mod(p-(m==3?-.10:m?.10:0)),s=Math.sin(2*Math.PI*(q-.035));return 40*D*Math.tanh(1.7*s)/Math.tanh(1.7)};
 function phase(u,m){const T=TIMES[m];
-  if(u<T[2]+(m?0:.05))return'long'; if(m&&u<T[3])return'wait'; if(u<T[5])return'hold'; if(u<T[9])return'go'; return'back'}
+  if(u<T[2]+(m?0:.05))return'long'; if((m==1||m==2)&&u<T[3])return'wait'; if(u<T[5])return'hold'; if(u<T[9])return'go'; return'back'}
 const kicking=(p,m)=>{const v=mod(p-KICK[m]+.01);return v<.13};
 function grip(u,m,nx,y){const T=TIMES[m],q=pull(u,m),[a,b]=ACC[accel];
   const v=q<0?a*sm(T[5]-.13,T[5],u):q<1?a+b*q:Math.max(0,(a+b)*(1-sm(T[9],T[9]+.025,u)));
@@ -234,8 +235,8 @@ const AR=[[0,.05],[.06,.067],[.13,.065],[.24,.054],[.35,.046],[.41,.0415],[.47,.
 const LR=[[0,.088,.09],[.10,.097,.103],[.22,.090,.096],[.36,.072,.077],[.46,.058,.062],[.54,.057,.064],[.62,.061,.068],[.74,.046,.049],[.86,.034,.038],[.925,.033,.040],[.965,.037,.045],[1.02,.042,.036],[1.09,.048,.022],[1.13,.045,.014],[1.155,.02,.007]];
 const mix=(c,t,a)=>tint&&a>0?c.clone().lerp(t,a):c;
 // respiration : la tête tourne quand le bras de ce côté commence à tirer ; en rattrapé elle revient trop tard
-const breathAmt=p=>{if(!breath)return 0;const u=mod(p-(breath>0?0:.5)-.4)+.4;return mode?sm(.56,.74,u)*(1-sm(.94,1.10,u)):sm(.51,.68,u)*(1-sm(.80,.96,u))};
-const front=k=>!!breath&&k==(breath>0?1:0), tm=k=>mode&&front(k)?2:mode; // k : 0 droite, 1 gauche ; front = bras devant pendant la respiration
+const breathAmt=p=>{if(!breath)return 0;if(mode==3){const u=mod(p-(breath>0?0:.5)-.3)+.3;return sm(.38,.55,u)*(1-sm(.69,.85,u))}const u=mod(p-(breath>0?0:.5)-.4)+.4;return mode?sm(.56,.74,u)*(1-sm(.94,1.10,u)):sm(.51,.68,u)*(1-sm(.80,.96,u))};
+const front=k=>!!breath&&k==(breath>0?1:0), tm=k=>mode==1&&front(k)?2:mode; // k : 0 droite, 1 gauche ; front = bras devant pendant la respiration
 const FLEX=[1,.5,.05],KICKF=[1,.68,.30],ANKD=[0,.04,.11];let ankle=0; // 0 souple, 1 moyenne, 2 raide : force du battement et freinage ajouté
 const WRIST=18; // pli du poignet au début de l'appui, en degrés
 let shy=0; // 0 complète, 1 gauche en retrait, 2 les deux en retrait
@@ -351,16 +352,16 @@ function gaps(p){if(typeof gapM=='undefined')return;[1,-1].forEach((sd,k)=>{cons
     P.setXYZ(2*i,h.x,h.y,h.z);P.setXYZ(2*i+1,e.x,e.y,e.z)}
   for(let i=0;i<=6;i++){const h=face(-.045+.009*i);const u=clamp(h.clone().sub(s).dot(dir)/dir.lengthSq(),0,1),c=s.clone().addScaledVector(dir,u),n=h.clone().sub(c),d=Math.max(0,n.length()-rad);if(d<best){best=d;A=h;B=c.addScaledVector(n,Math.min(1,rad/n.length()))}}
   P.needsUpdate=true;o.cm=best*100;const q=clamp((o.cm-1.5)/2,0,1),c=q<.5?GC[0].clone().lerp(GC[1],q*2):GC[1].clone().lerp(GC[2],q*2-1);
-  const Bk=front(k)?breathAmt(p):0;o.br=Bk>.3;if(Bk)c.lerp(mode?GC[3]:GC[4],sm(.1,.4,Bk));
+  const Bk=front(k)?breathAmt(p):0;o.br=Bk>.3;if(Bk)c.lerp(mode==1?GC[3]:GC[4],sm(.1,.4,Bk));
   o.m.material.color.copy(c);o.m.material.opacity=.88*w;o.m.visible=gapOn.v&&w>.02;o.b.material.color.copy(c);o.dot.position.copy(ck);o.dot.material.color.copy(c);o.dot.visible=o.m.visible;o.b.visible=o.m.visible&&best>.004&&w>.6;
   const dv=B.clone().sub(A),L=dv.length()||1e-4;o.mid=A.clone().addScaledVector(dv,.5);o.b.position.copy(o.mid);o.b.scale.y=L;o.b.quaternion.setFromUnitVectors(V(0,1,0),dv.multiplyScalar(1/L));o.w=w;o.q=q;anchors['o'+k]=o.mid})}
 setSex('h');
 
 /* ---------- Appuis et vitesse : modèle simplifié, m.dV/dt = appuis - freinage ---------- */
-const NS=240,CY=60/23,KD=.5,PUSH=.62;let sim;
-function simulate(){const K=['a0','a1','l0','l1'],s={P:{},F:{},v:[],x:[],a:[]};for(const k of K){s.P[k]=[];s.F[k]=[]}
-  for(let i=0;i<NS;i++){pose(i/NS,true);for(const k of K){s.P[k].push(anchors[k].clone());s.F[k].push(anchors[(k[0]=='a'?'f':'g')+k[1]])}}
-  let v=.9;const dt=CY/NS;for(let c=0;c<12;c++){let x=0;for(let i=0;i<NS;i++){let f=0;for(const k of K)f+=s.F[k][i];const a=PUSH*f-KD*(1+ANKD[ankle])*v*v;s.v[i]=v;s.a[i]=a;s.x[i]=x;x+=v*dt;v+=a*dt}s.L=x}
+const NS=240,CY=60/23,KD=.5,PUSH=.62,SHORT=.20;let sim;
+function simulate(){const K=['a0','a1','l0','l1'],s={P:{},F:{},v:[],x:[],a:[],e:[]};for(const k of K){s.P[k]=[];s.F[k]=[]}
+  for(let i=0;i<NS;i++){pose(i/NS,true);for(const k of K){s.P[k].push(anchors[k].clone());s.F[k].push(anchors[(k[0]=='a'?'f':'g')+k[1]])}s.e.push(Math.max(...[0,1].map(k=>{const w=arm(mod(i/NS-(k?.5:0)),tm(k));return sm(.38,.66,w[0])*(1-sm(-.02,.06,w[1]))})))}
+  let v=.9;const dt=CY/NS;for(let c=0;c<12;c++){let x=0;for(let i=0;i<NS;i++){let f=0;for(const k of K)f+=s.F[k][i];const a=PUSH*f-KD*(1+ANKD[ankle]+SHORT*(1-s.e[i]))*v*v;s.v[i]=v;s.a[i]=a;s.x[i]=x;x+=v*dt;v+=a*dt}s.L=x}
   s.mean=s.L/CY;sim=s;window.__sim=s}
 const samp=(A,p)=>{const q=mod(p)*NS,i=Math.floor(q)%NS,j=(i+1)%NS,f=q-Math.floor(q);return A[i]+(A[j]-A[i])*f};
 const distAt=p=>{const n=Math.floor(p),q=(p-n)*NS,i=Math.floor(q),f=q-i,b=i+1<NS?sim.x[i+1]:sim.L;return n*sim.L+sim.x[i]+(b-sim.x[i])*f};
@@ -396,19 +397,21 @@ function bars(){simulate();const row=(n,fn)=>{let o='',a=0,N=400;for(let i=1;i<=
 function play(v){playing=v;$('pp').textContent=v?'Pause':'Lecture'}
 function spd(){speed=+$('speed').value;$('sv').textContent='×'+speed.toFixed(2).replace('.',',')}
 $('speed').oninput=spd;$('pp').onclick=()=>play(!playing);const step=d=>{play(false);t=mod(t+d)};$('prev').onclick=()=>step(-.01);$('next').onclick=()=>step(.01);
-$('key').onclick=()=>{play(false);const a=mode?.70:.045;t=mode?(t<.4||t>.9?.70:.20):(t>.02&&t<.5?.545:.045)};
+$('key').onclick=()=>{play(false);t=mode==3?(t>.05&&t<.5?.93:.43):mode?(t<.4||t>.9?.70:.20):(t>.02&&t<.5?.545:.045)};
 $('mode').onchange=e=>{mode=+e.target.value;bars()};$('accel').onchange=e=>{accel=+e.target.value;bars()};$('ankle').onchange=e=>{ankle=+e.target.value;bars()};$('shy').onchange=e=>{shy=+e.target.value;bars()};$('gap').onchange=e=>gapOn.v=e.target.checked;$('flow').onchange=e=>flow=e.target.checked;$('sex').onchange=e=>{setSex(e.target.value);simulate()};$('breath').onchange=e=>{breath=+e.target.value;bars();if(view=='Respiration'&&!moved)go(view)};
 $('tint').onchange=e=>tint=e.target.checked;$('water').onchange=e=>water.visible=e.target.checked;
 addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==' '){e.preventDefault();play(!playing)}if(e.key=='ArrowRight')step(.01);if(e.key=='ArrowLeft')step(-.01)});
 const tg={};for(const k of['a0','a1','l0','l1','o0','o1']){const d=document.createElement('div');d.className='tag';d.hidden=true;stage.appendChild(d);tg[k]=d}
-function gapTag(k){const o=gapM[k],d=tg['o'+k];if(!o.m.visible||o.w<.6||!$('tags').checked){d.hidden=true;return}d.hidden=false;const x=o.br?(mode?'Épaule collée de force':'Respiration : écart normal'):o.cm<1.5?'Contact':'Ouverture '+Math.round(o.cm)+' cm';if(d.textContent!=x)d.textContent=x;
-  const c=o.br?(mode?['#ff7a1a','#06283d']:['#2459c9','#fff']):o.q<.25?['#137a38','#fff']:o.q<.75?['#ffc928','#06283d']:['#b3262e','#fff'];d.style.background=c[0];d.style.color=c[1];const v=o.mid.clone().project(cam),w=stage.clientWidth,h=stage.clientHeight;
+function gapTag(k){const o=gapM[k],d=tg['o'+k];if(!o.m.visible||o.w<.6||!$('tags').checked){d.hidden=true;return}d.hidden=false;const x=o.br?(mode==1?'Épaule collée de force':'Respiration : écart normal'):o.cm<1.5?'Contact':'Ouverture '+Math.round(o.cm)+' cm';if(d.textContent!=x)d.textContent=x;
+  const c=o.br?(mode==1?['#ff7a1a','#06283d']:['#2459c9','#fff']):o.q<.25?['#137a38','#fff']:o.q<.75?['#ffc928','#06283d']:['#b3262e','#fff'];d.style.background=c[0];d.style.color=c[1];const v=o.mid.clone().project(cam),w=stage.clientWidth,h=stage.clientHeight;
   d.style.transform=`translate(${clamp((v.x+1)/2*w-d.offsetWidth/2,4,w-d.offsetWidth-4)}px,${clamp((1-v.y)/2*h-92,46,h-90)}px)`}
 function tag(k,txt,cls){const d=tg[k];if(!txt||!$('tags').checked){d.hidden=true;return}d.hidden=false;if(d.textContent!=txt)d.textContent=txt;d.className='tag '+cls;
   const v=anchors[k].clone().project(cam),w=stage.clientWidth,h=stage.clientHeight;const o=V(.1,-.1,0).project(cam),ax=(v.x+1)/2*w,ay=(1-v.y)/2*h;let dx=ax-(o.x+1)/2*w,dy=ay-(1-o.y)/2*h;const q=Math.hypot(dx,dy)||1;dx/=q;dy/=q;const X=clamp(ax+dx*(24+d.offsetWidth/2)-d.offsetWidth/2,4,w-d.offsetWidth-4),Y=clamp(ay+dy*34-12,46,h-90);d.style.transform=`translate(${X}px,${Y}px)`}
 function caption(p){const k=p<.5?0:1,A=k?'gauche':'droite',B=k?'droit':'gauche',u=p-(k?.5:0);
   if(breathAmt(p)>.3){const g=breath>0?'gauche':'droit',w=mod(p-(breath>0?.5:0));
+    if(mode==3)return`Respiration : la tête suit une traction partie trop tôt, pendant que l'autre main est encore en l'air.`;
     return mode?`Respiration : l'épaule reste collée à la joue, le bras ${g} ${w>.5&&w<.9?'démarre enfin, trop tard':'reste tendu et attend encore plus longtemps'}.`:w<.3?`Respiration : la bouche sort dans le creux de la vague et la pommette s'écarte un peu de l'épaule, c'est normal. Le bras ${g} reste long, sans forcer.`:`La tête revient et le bras ${g} prend déjà son appui.`}
+  if(mode==3){const F=k?'gauche':'droit';return u<.11?`La main ${A} entre seulement maintenant : le bras ${B} a déjà fait plus de la moitié de sa traction.`:u<.21?`La main ${A} s'allonge sans l'élan du pied, parti trop tôt.`:u<.36?`Le bras ${F} se dépêche de prendre son appui, sans profiter de sa longueur.`:`Trop tôt : le bras ${F} tire et le pied ${F} pousse, alors que l'autre main est encore en l'air. Plus aucun bras ne reste devant.`}
   if(!mode)return u<.2?`La main ${A} entre et s'allonge. Au même moment, le pied ${B} pousse et le bras ${B} tire.`:u<.28?`Le bras ${B} finit sa poussée, le bras ${k?'gauche':'droit'} est long devant.`:`Le bras ${k?'gauche':'droit'} prend déjà son appui, coude haut, pendant que l'autre main revient.`;
   return u<.17?`Temps mort : la main ${A} s'allonge, mais le bras ${B} attend encore devant. Rien ne propulse.`:u<.34?`Le bras ${B} tire et le pied ${B} pousse, trop tard pour aider l'allongement.`:`Le bras ${k?'gauche':'droit'} reste tendu et attend le retour de l'autre main.`}
 spd();bars();play(playing);$('msg').remove();
@@ -419,7 +422,7 @@ function frame(now){const dt=Math.min(.1,(now-old)/1000);old=now;if(playing){t+=
   tex.offset.x=dist%1;marks.position.x=-(((dist%2)+2)%2);
   const P=wg.attributes.position,Bq=breathAmt(t);for(let i=0;i<P.count;i++){const X=P.getX(i)+dist,Z=P.getZ(i);P.setY(i,surf(P.getX(i),Z,dist,wt,Bq))}P.needsUpdate=true;wg.computeVertexNormals();
   ctl.update();floor.visible=line.visible=cam.position.y>-1.7;lanes[1].visible=cam.position.z<1.2;lanes[0].visible=cam.position.z>-1.2;
-  const face=cam.position.x>1.2&&Math.abs(cam.position.z)<.9,a=phase(t,tm(0)),b=phase(mod(t-.5),tm(1));tag('a0','D '+NAME[a],a);tag('a1','G '+NAME[b],b);tag('l1',!face&&kicking(t,tm(1))&&(ankle==2?'Pied G raide : pousse peu':'Pied G pousse'),'go');tag('l0',!face&&kicking(mod(t-.5),tm(0))&&(ankle==2?'Pied D raide : pousse peu':'Pied D pousse'),'go');
+  const face=cam.position.x>1.2&&Math.abs(cam.position.z)<.9,a=phase(t,tm(0)),b=phase(mod(t-.5),tm(1));const ea=mode==3&&a=='go'&&t<.5,eb=mode==3&&b=='go'&&mod(t-.5)<.5;tag('a0','D '+NAME[a]+(ea?' trop tôt':''),a);tag('a1','G '+NAME[b]+(eb?' trop tôt':''),b);tag('l1',!face&&kicking(t,tm(1))&&(ankle==2?'Pied G raide : pousse peu':(mode==3?'Pied G pousse trop tôt':'Pied G pousse')),'go');tag('l0',!face&&kicking(mod(t-.5),tm(0))&&(ankle==2?'Pied D raide : pousse peu':(mode==3?'Pied D pousse trop tôt':'Pied D pousse')),'go');
   gapTag(0);gapTag(1);$('head').style.left=t*100+'%';const cp=caption(t);if($('cap').textContent!=cp)$('cap').textContent=cp;
   R.render(S,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
