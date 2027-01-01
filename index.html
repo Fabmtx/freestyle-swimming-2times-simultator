@@ -196,7 +196,10 @@ let sex,skin,suit,hands=[],toes=[],head,scale=1;
 function sphere(r,sx,sy,sz,m,p,x,y,z){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);p.add(o);return o}
 function mkHand(side,f){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:skin,roughness:.58});const k=f?.9:1;
   sphere(1,.066,.019,.044*k,m,g,.055,0,0);sphere(1,.045,.0175,.031*k,m,g,.022,0,0);
-  [[-.031,.078],[-.011,.09],[.010,.084],[.029,.066]].forEach(([z,l])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.0072,.0096,l,10),m);c.rotation.z=-Math.PI/2;c.position.set(.1+l/2,0,z*k*side);g.add(c);sphere(.0074,1,1,1,m,g,.1+l,0,z*k*side)});
+  // doigts : environ 3 mm d'écart, deux phalanges qui se plient vers la paume
+  g.userData.f=[[-.030,.078,1],[-.010,.09,1],[.010,.084,1],[.0287,.066,.9]].map(([z,l,w],n)=>{const r=.0084*k*w,r1=.0088*k*w,a=l*.5,A=new THREE.Group(),B=new THREE.Group();A.position.set(.1,0,z*k*side);B.position.x=a;
+    const seg=(p,r0,r2,len)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r2,r0,len,14),m);c.rotation.z=-Math.PI/2;c.position.x=len/2;p.add(c)};
+    seg(A,.0093*k*w,r1,a);seg(B,r1,r,l-a);sphere(.0093*k*w,1,1,1,m,A,0,0,0);sphere(r1,1,1,1,m,B,0,0,0);sphere(r,1,1,1,m,B,l-a,0,0);A.add(B);g.add(A);return[A,B,1+.12*n]});
   const t=new THREE.Mesh(new THREE.CylinderGeometry(.008,.012,.062,10),m);t.position.set(.072,-.004,-.052*k*side);t.rotation.set(0,side*.55,-Math.PI/2);g.add(t);sphere(.0085,1,1,1,m,g,.098,-.004,-.069*k*side);
   g.userData.m=m;body.add(g);return g}
 function mkToes(sd){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:skin,roughness:.58});
@@ -337,6 +340,7 @@ function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,Bp=breathAmt(p),ps=roll
       tips[k].position.copy(P0).addScaledVector(nr,-.0072);tips[k].visible=!fe}
     const Z=F.clone().cross(Y),g=hands[k];
     g.position.copy(wr);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F,Y,Z));g.userData.m.color.copy(mix(skin,tc,ta));
+    {const T=TIMES[tm(k)],cu=.16+.84*sm(T[9],T[9]+.07,u)*(1-sm(.86,.99,u));for(const[A,B,w]of g.userData.f){A.rotation.z=-.42*cu*w;B.rotation.z=-.66*cu*w}} // main relâchée pendant le retour, presque droite dans l'eau
   });
   /* jambes : 0 = droite (avec la main gauche), 1 = gauche (avec la main droite) */
   [1,-1].forEach((sd,k)=>{const[v,xk]=kickV(p,k),fk=four(),sn=SNAP(),th=(spline(LT,LK,v,0)*(fk?.72:1-.18*sn)-(fk?1:0))*D,kn=spline(LT,LK,v,1)*(fk?.48:1-.42*sn)*D,on=sm(0,.02,v)*(1-sm(.12,.17,v));
@@ -462,7 +466,7 @@ function frame(now){const dt=Math.min(.1,(now-old)/1000);old=now;if(playing){t+=
   $('vn').textContent=fr(samp(sim.v,t))+' m/s';
   R.render(S,cam);ghost();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__prof=()=>{const q=head.children[0].geometry.attributes.position,o=[];for(let i=0;i<q.count;i++)if(Math.abs(q.getZ(i))<.0012&&q.getY(i)<.0)o.push([q.getX(i),q.getY(i)]);return o};window.__mouth=p=>{pose(p);const m=V(-.0700,-.092,0).applyMatrix4(head.matrix);return[m.y*100,(m.y-surf(m.x,m.z,0,0,breathAmt(p)))*100,breathAmt(p)]};window.__marge=p=>{pose(p);const m=V(-.0700,-.092,0).applyMatrix4(head.matrix);let a=9;for(let d=0;d<6;d+=.07)for(let w=0;w<6.3;w+=.3)a=Math.min(a,m.y-surf(m.x,m.z,d,w,breathAmt(p)));return a*100};window.__elb=p=>{pose(p,true);return anchors.b0};window.__ang=(p)=>{pose(p,true);return[anchors.c0,anchors.c1]};window.__dbg={set(o){if(o.cam){moved=true;ctl.target.set(...o.tgt);cam.position.set(...o.cam);ctl.minDistance=.2}if('t'in o){t=o.t;play(false)}if(o.view){moved=false;go(o.view)}if('mode'in o){mode=o.mode;$('mode').value=mode;bars()}if(o.sex){$('sex').value=o.sex;setSex(o.sex)}if(o.pace){pace=o.pace;$('pace').value=190-pace;bars()}if('ankle'in o){ankle=o.ankle;bars()}if('shy'in o)shy=o.shy;if('accel'in o){accel=o.accel;bars()}if('breath'in o){breath=o.breath;bars()}}};
+window.__prof=()=>{const q=head.children[0].geometry.attributes.position,o=[];for(let i=0;i<q.count;i++)if(Math.abs(q.getZ(i))<.0012&&q.getY(i)<.0)o.push([q.getX(i),q.getY(i)]);return o};window.__mouth=p=>{pose(p);const m=V(-.0700,-.092,0).applyMatrix4(head.matrix);return[m.y*100,(m.y-surf(m.x,m.z,0,0,breathAmt(p)))*100,breathAmt(p)]};window.__marge=p=>{pose(p);const m=V(-.0700,-.092,0).applyMatrix4(head.matrix);let a=9;for(let d=0;d<6;d+=.07)for(let w=0;w<6.3;w+=.3)a=Math.min(a,m.y-surf(m.x,m.z,d,w,breathAmt(p)));return a*100};window.__elb=p=>{pose(p,true);return anchors.b0};window.__ang=(p)=>{pose(p,true);return[anchors.c0,anchors.c1]};window.__wr=()=>hands[1].position.toArray();window.__dbg={set(o){if(o.cam){moved=true;ctl.target.set(...o.tgt);cam.position.set(...o.cam);ctl.minDistance=.2}if('t'in o){t=o.t;play(false)}if(o.view){moved=false;go(o.view)}if('mode'in o){mode=o.mode;$('mode').value=mode;bars()}if(o.sex){$('sex').value=o.sex;setSex(o.sex)}if(o.pace){pace=o.pace;$('pace').value=190-pace;bars()}if('ankle'in o){ankle=o.ankle;bars()}if('shy'in o)shy=o.shy;if('accel'in o){accel=o.accel;bars()}if('breath'in o){breath=o.breath;bars()}}};
 }
 try{if(!window.THREE)throw 0;start()}catch(e){console.error(e);const m=$('msg');if(m)m.textContent="La 3D n'a pas pu démarrer. Recharge la page ou essaie un autre navigateur (WebGL est nécessaire)."}
 }
