@@ -60,7 +60,7 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 <label>1,90 m, 95 kg<select id="sex"><option value="h">Homme</option><option value="f">Femme</option></select></label>
 <label>Respiration<select id="breath"><option value="0">Sans</option><option value="1" selected>À droite</option><option value="-1">À gauche</option></select></label></div>
 <p class="note"><b style="color:var(--push)">Vert dans l'eau :</b> un appui se crée. Plus le nuage est grand et dense, plus l'appui est fort. <b style="color:#b3262e">Eau rougie :</b> le nageur perd de la vitesse. Avec un pied raide, les orteils restent en crochet : le battement pousse moins et freine.</p>
-<p class="note"><b>Entre la tête et l'épaule :</b> la surface colorée montre l'ouverture du bras qui s'allonge. Le point marque la pommette. Surface verte : l'épaule vient la toucher. Jaune puis rouge, elle est restée en arrière. Pendant la respiration, bleue : l'écart est normal. Orange : l'épaule est collée de force et le bras attend.</p>
+<p class="note"><b>Entre la tête et l'épaule :</b> la surface colorée montre l'ouverture du bras qui s'allonge. Le point marque la pommette. Surface verte : l'épaule vient la toucher. Jaune puis rouge, elle est restée en arrière. Pendant la respiration, le point passe à l'oreille, qui se pose sur l'épaule : bleu, c'est un contact de passage ; orange, il est tenu trop longtemps et le bras attend.</p>
 <div class="chk"><label><input type="checkbox" id="flow" checked>Eau verte et rouge</label><label><input type="checkbox" id="gap" checked>Ouverture tête-épaule</label><label><input type="checkbox" id="tags" checked>Étiquettes</label><label><input type="checkbox" id="tint" checked>Membres colorés</label><label><input type="checkbox" id="water" checked>Surface de l'eau</label></div>
 <p class="note">Un doigt pour tourner, deux doigts pour zoomer ou déplacer. Vitesse ×1 = 23 cycles par minute. Modèle pédagogique : l'appui dépend de l'orientation de la paume, de la vitesse de la main et de son accélération. Sans bras allongé devant, le corps freine un peu plus. Force et vitesse sont estimées, pas mesurées sur ta nage.</p>
 </section></div>
@@ -179,7 +179,7 @@ const line=new THREE.Mesh(new THREE.PlaneGeometry(40,.25),new THREE.MeshBasicMat
 const marks=new THREE.Group(),lanes=[new THREE.Group(),new THREE.Group()];marks.add(...lanes);for(let i=-9;i<=9;i++)for(const z of[-1.6,1.6]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.42,12),new THREE.MeshStandardMaterial({color:i%2?'#ffffff':'#0a4f78',roughness:.5}));b.rotation.z=Math.PI/2;b.position.set(i,0,z);lanes[z>0?1:0].add(b)}S.add(marks);
 const wg=new THREE.PlaneGeometry(16,7,72,36);wg.rotateX(-Math.PI/2);{const p=wg.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)/8,v=p.getZ(i)/3.5;p.setX(i,8*(.24*u+.76*u**3)+.15);p.setZ(i,3.5*(.22*v+.78*v**3))}} // maille fine autour du nageur
 // surface : vaguelettes, petite vague d'étrave devant la tête et creux à côté de la bouche, où l'on respire
-const surf=(x,z,d,w,B)=>{const X=x+d,c=breath*.14;const g=B*Math.exp(-(((x-.13)/.20)**2)-(((z-c)/.16)**2));return (.008*Math.sin(X*5+w*2)+.007*Math.sin(z*6+X*2.3+w*2.6))*(1-.75*g)+.018*Math.exp(-(((x-.45)/.13)**2)-((z/.26)**2))-.053*B*Math.exp(-(((x-.13)/.17)**2)-(((z-c)/.13)**2))};
+const surf=(x,z,d,w,B)=>{const X=x+d,c=breath*.12;const g=B*Math.exp(-(((x-.13)/.20)**2)-(((z-c)/.16)**2));return (.008*Math.sin(X*5+w*2)+.007*Math.sin(z*6+X*2.3+w*2.6))*(1-.75*g)+.018*Math.exp(-(((x-.45)/.13)**2)-((z/.26)**2))-.053*B*Math.exp(-(((x-.13)/.17)**2)-(((z-c)/.13)**2))};
 const water=new THREE.Mesh(wg,new THREE.MeshPhongMaterial({color:'#9fe3f5',transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false,shininess:90,specular:'#ffffff'}));water.renderOrder=5;S.add(water);
 
 /* nageur */
@@ -259,8 +259,8 @@ function neckPose(ps){const P=torso.p,f=sex=='f',k=f?.93:1,at0=head.rotation.x,n
 // sans bouchon ni couture entre le torse et le cou
 const open1=(L,end)=>L.g.setIndex(L.ix.filter((_,i)=>{const t=i-i%3;return L.ix[t]!=L.n*SEG+end}));open1(torso,1);open1(neck,0);
 function seam(A,ia,B,ib){const a=A.g.attributes.normal.array,b=B.g.attributes.normal.array;for(let j=0;j<SEG;j++){const u=(ia*SEG+j)*3,v=(ib*SEG+j)*3,x=a[u]+b[v],y=a[u+1]+b[v+1],z=a[u+2]+b[v+2],l=Math.hypot(x,y,z)||1;a[u]=b[v]=x/l;a[u+1]=b[v+1]=y/l;a[u+2]=b[v+2]=z/l}A.g.attributes.normal.needsUpdate=B.g.attributes.normal.needsUpdate=true}
-const glue=(o,p)=>{const B=breathAmt(p);o.z+=.022*B;o.y-=.045*B;o.x+=.012*B};
-function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,ps=roll(p,mode),ph=roll(p+.025,mode)*.9;
+const glue=(o,p)=>{const B=breathAmt(p);o.z+=.040*B;o.y-=.052*B;o.x+=.010*B}; // respiration : l'épaule avant passe sous l'oreille
+function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,Bp=breathAmt(p),ps=roll(p,mode)-breath*13*D*Bp,ph=roll(p+.025,mode)*.9-breath*9*D*Bp;
   if(!fast)for(const k of[0,1]){const u=mod(p-(k?.5:0)),m=tm(k),x=arm(u,m)[0],g=pull(u,m);PEC[k].up=sm(-.32,.60,x);PEC[k].con=sm(-.12,.28,g)*(1-sm(.72,1.06,g))}
   /* torse */
   if(!fast)for(let i=0;i<NT;i++){const h=.90+.70*i/(NT-1),a=ph+(ps-ph)*sm(1.0,1.45,h)-(h>1.58?ps*.75*sm(1.58,1.72,h):0),e=i==0?.5:1;
@@ -268,12 +268,12 @@ function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,ps=roll(p,mode),ph=roll
     const bust=0,dark=new THREE.Color('#7a3d22');
     torso.ring(i,at(h,0,0,a),U,W,w*e,(d-bust)*e,t=>{if(sex=='h')return h<1.05?suit:skin.clone().lerp(dark,shade(h,Math.cos(t),Math.sin(t)));const e=1.335-.095*Math.sin(t),strap=h<1.55?1-sm(.10,.17,Math.abs(Math.abs(Math.cos(t))-.55)):0;return skin.clone().lerp(suit,Math.max(strap,1-sm(e-.012,e+.012,h)))},(d+bust)*e,(c,z)=>muscle(h,c,z,sex=='f')*e)}
   if(!fast){ // l'omoplate entraîne le haut du torse vers l'avant ou l'arrière
-    const g=[0,1].map(k=>{const o=shoulder(arm(mod(p-(k?.5:0)),tm(k)),k);if(tm(k)==2)glue(o,p);return o});
+    const g=[0,1].map(k=>{const o=shoulder(arm(mod(p-(k?.5:0)),tm(k)),k);if(front(k))glue(o,p);return o});
     for(let i=0;i<NT;i++){const h=.90+.70*i/(NT-1),w=sm(1.28,1.47,h)*(1-sm(1.52,1.625,h));if(w)for(let j=0;j<SEG;j++){const c=Math.cos(j/SEG*2*Math.PI),q=g[c>0?0:1],a=w*sm(.25,1,Math.abs(c)),n=(i*SEG+j)*3;{const x0=torso.p[n],lim=.050-(1.60-h)*.30,x=x0+q.x*a*.85,room=Math.max(.001,lim-x0);torso.p[n]=q.x>0?x0+room*(1-Math.exp(-(x-x0)/room)):x}torso.p[n+1]+=q.y*a*.7;torso.p[n+2]-=Math.sign(c)*q.z*a*.8}}
     torso.done()}
   /* bras : 0 = droit, 1 = gauche */
   [1,-1].forEach((sd,k)=>{const u=mod(p-(k?.5:0)),r=arm(u,tm(k)),f=phase(u,tm(k));
-    const sc=shoulder(r,k);if(tm(k)==2)glue(sc,p);const pro=sc.x,s=at(SH-.02+pro,.005+sc.y,sd*(q.sh-sc.z),ps),w=V(r[0],r[1],sd*r[2]);
+    const sc=shoulder(r,k);if(front(k))glue(sc,p);const pro=sc.x,s=at(SH-.02+pro,.005+sc.y,sd*(q.sh-sc.z),ps),w=V(r[0],r[1],sd*r[2]);
     let ax=w.clone().sub(s),d=ax.length();ax.normalize();d=clamp(d,.16,L1+L2-.004);const wr=s.clone().addScaledVector(ax,d);
     const po=V(r[9],r[10],sd*r[11]);po.addScaledVector(ax,-po.dot(ax)).normalize();
     const c=(L1*L1+d*d-L2*L2)/(2*L1*d),el=s.clone().addScaledVector(ax,L1*c).addScaledVector(po,L1*Math.sqrt(Math.max(0,1-c*c)));
@@ -339,14 +339,14 @@ function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,ps=roll(p,mode),ph=roll
     anchors['g'+k]=.55*KICKF[ankle]*Math.sin(Math.PI*clamp(v/.14,0,1))**2;if(!fast)legs[k].done()});
   if(fast)return;
   /* tête */
-  const Ba=breathAmt(p),br=-breath*108*D*Ba;head.userData.mouth.scale.set(.0115*Ba+.0001,.006,.0165*(.5+.5*Ba));head.userData.mouth.visible=Ba>.25;
-  {const k=sex=='f'?1.05:1.065;head.scale.set(k,k,k*1.035)}head.position.set(1.788-SH,Y0+.022+Ba*.034,Math.sin(-br)*.016);head.rotation.set(ps*.08+br,0,-.10);head.updateMatrix();neckPose(ps);gaps(p)}
+  const Ba=breathAmt(p),br=-breath*97*D*Ba;head.userData.mouth.scale.set(.0115*Ba+.0001,.006,.0165*(.5+.5*Ba));head.userData.mouth.visible=Ba>.25;
+  {const k=sex=='f'?1.05:1.065;head.scale.set(k,k,k*1.035)}head.position.set(1.788-SH,Y0+.022+Ba*.046,-breath*.022*Ba);head.rotation.set(ps*.08+br,0,-.10);head.updateMatrix();neckPose(ps);gaps(p)}
 /* ---------- Ouverture entre la tête et l'épaule ---------- */
 const GN=9,gapOn={v:true},GC=['#1fc95a','#ffc928','#ff1238','#ff7a1a','#4f8dff'].map(c=>new THREE.Color(c)),gapM=[0,1].map(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(GN*6),3));const ix=[];for(let i=0;i<GN-1;i++)ix.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2);g.setIndex(ix);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false,depthTest:false,fog:false}));m.frustumCulled=false;m.renderOrder=7;
   const b=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,8),new THREE.MeshBasicMaterial({fog:false,depthTest:false,transparent:true}));b.renderOrder=8;const dot=new THREE.Mesh(new THREE.SphereGeometry(.013,14,10),new THREE.MeshBasicMaterial({fog:false,depthTest:false,transparent:true}));dot.renderOrder=9;S.add(m,b,dot);return{m,b,dot,g,cm:0,mid:V(0,0,0)}});
 function gaps(p){if(typeof gapM=='undefined')return;[1,-1].forEach((sd,k)=>{const o=gapM[k],s=anchors['s'+k],el=anchors['e'+k],w=anchors['w'+k],P=o.g.attributes.position,rad=.061*scale*SEXES[sex].arm,dir=el.clone().sub(s);
-  const face=x=>V(x,-.052+.02*x,sd*.067*Math.sqrt(Math.max(.05,1-(x/.122)**2))*(x<0?1+x*2.4:1)).applyMatrix4(head.matrix);
+  const eB=front(k)?sm(.15,.75,breathAmt(p)):0,face0=x=>V(x,-.052+.02*x,sd*.067*Math.sqrt(Math.max(.05,1-(x/.122)**2))*(x<0?1+x*2.4:1)),face=x=>face0(x).lerp(V(-.008+(x+.03)*.9,.010,sd*.079),eB).applyMatrix4(head.matrix);
   let best=9,A,B;const ck=face(-.018);
   for(let i=0;i<GN;i++){const t=i/(GN-1),h=face(-.085+.14*t),c=s.clone().addScaledVector(dir,(.05+.62*t)),n=h.clone().sub(c),d=n.length(),e=c.addScaledVector(n,Math.min(1,rad/d));
     P.setXYZ(2*i,h.x,h.y,h.z);P.setXYZ(2*i+1,e.x,e.y,e.z)}
@@ -402,7 +402,7 @@ $('mode').onchange=e=>{mode=+e.target.value;bars()};$('accel').onchange=e=>{acce
 $('tint').onchange=e=>tint=e.target.checked;$('water').onchange=e=>water.visible=e.target.checked;
 addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;if(e.key==' '){e.preventDefault();play(!playing)}if(e.key=='ArrowRight')step(.01);if(e.key=='ArrowLeft')step(-.01)});
 const tg={};for(const k of['a0','a1','l0','l1','o0','o1']){const d=document.createElement('div');d.className='tag';d.hidden=true;stage.appendChild(d);tg[k]=d}
-function gapTag(k){const o=gapM[k],d=tg['o'+k];if(!o.m.visible||o.w<.6||!$('tags').checked){d.hidden=true;return}d.hidden=false;const x=o.br?(mode==1?'Épaule collée de force':'Respiration : écart normal'):o.cm<1.5?'Contact':'Ouverture '+Math.round(o.cm)+' cm';if(d.textContent!=x)d.textContent=x;
+function gapTag(k){const o=gapM[k],d=tg['o'+k];if(!o.m.visible||o.w<.6||!$('tags').checked){d.hidden=true;return}d.hidden=false;const x=o.br?(o.cm<2.5?(mode==1?'Contact oreille tenu trop longtemps':'Contact oreille'):'Respiration : écart normal'):o.cm<1.5?'Contact':'Ouverture '+Math.round(o.cm)+' cm';if(d.textContent!=x)d.textContent=x;
   const c=o.br?(mode==1?['#ff7a1a','#06283d']:['#2459c9','#fff']):o.q<.25?['#137a38','#fff']:o.q<.75?['#ffc928','#06283d']:['#b3262e','#fff'];d.style.background=c[0];d.style.color=c[1];const v=o.mid.clone().project(cam),w=stage.clientWidth,h=stage.clientHeight;
   d.style.transform=`translate(${clamp((v.x+1)/2*w-d.offsetWidth/2,4,w-d.offsetWidth-4)}px,${clamp((1-v.y)/2*h-92,46,h-90)}px)`}
 function tag(k,txt,cls){const d=tg[k];if(!txt||!$('tags').checked){d.hidden=true;return}d.hidden=false;if(d.textContent!=txt)d.textContent=txt;d.className='tag '+cls;
@@ -410,7 +410,7 @@ function tag(k,txt,cls){const d=tg[k];if(!txt||!$('tags').checked){d.hidden=true
 function caption(p){const k=p<.5?0:1,A=k?'gauche':'droite',B=k?'droit':'gauche',u=p-(k?.5:0);
   if(breathAmt(p)>.3){const g=breath>0?'gauche':'droit',w=mod(p-(breath>0?.5:0));
     if(mode==3)return`Respiration : la tête suit une traction partie trop tôt, pendant que l'autre main est encore en l'air.`;
-    return mode?`Respiration : l'épaule reste collée à la joue, le bras ${g} ${w>.5&&w<.9?'démarre enfin, trop tard':'reste tendu et attend encore plus longtemps'}.`:w<.3?`Respiration : la bouche sort dans le creux de la vague et la pommette s'écarte un peu de l'épaule, c'est normal. Le bras ${g} reste long, sans forcer.`:`La tête revient et le bras ${g} prend déjà son appui.`}
+    return mode?`Respiration : l'oreille reste posée sur l'épaule et le bras ${g} ${w>.5&&w<.9?'démarre enfin, trop tard':'reste tendu et attend encore plus longtemps'}.`:w<.3?`Respiration : la bouche sort dans le creux de la vague et l'oreille se pose sur l'épaule. Le bras ${g} reste long, sans forcer.`:`La tête revient et le bras ${g} prend déjà son appui.`}
   if(mode==3){const F=k?'gauche':'droit';return u<.11?`La main ${A} entre seulement maintenant : le bras ${B} a déjà fait plus de la moitié de sa traction.`:u<.21?`La main ${A} s'allonge sans l'élan du pied, parti trop tôt.`:u<.36?`Le bras ${F} se dépêche de prendre son appui, sans profiter de sa longueur.`:`Trop tôt : le bras ${F} tire et le pied ${F} pousse, alors que l'autre main est encore en l'air. Plus aucun bras ne reste devant.`}
   if(!mode)return u<.2?`La main ${A} entre et s'allonge. Au même moment, le pied ${B} pousse et le bras ${B} tire.`:u<.28?`Le bras ${B} finit sa poussée, le bras ${k?'gauche':'droit'} est long devant.`:`Le bras ${k?'gauche':'droit'} prend déjà son appui, coude haut, pendant que l'autre main revient.`;
   return u<.17?`Temps mort : la main ${A} s'allonge, mais le bras ${B} attend encore devant. Rien ne propulse.`:u<.34?`Le bras ${B} tire et le pied ${B} pousse, trop tard pour aider l'allongement.`:`Le bras ${k?'gauche':'droit'} reste tendu et attend le retour de l'autre main.`}
