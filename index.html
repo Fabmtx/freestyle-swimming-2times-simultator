@@ -62,11 +62,11 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 <label>Souplesse du pied<select id="ankle"><option value="0">Souple</option><option value="1">Moyenne</option><option value="2">Raide</option></select></label>
 <label>1,90 m, 95 kg<select id="sex"><option value="h">Homme</option><option value="f">Femme</option></select></label>
 <label>Respiration<select id="breath"><option value="0">Sans</option><option value="1" selected>À droite</option><option value="-1">À gauche</option></select></label></div>
-<p class="note"><b style="color:var(--push)">Vert dans l'eau :</b> un appui se crée. La surface du nuage suit la force de l'appui, allure comprise : force double, surface double. Plus le vert est foncé, plus l'appui est fort, puis il vire au <b style="color:#7a12e0">violet</b> pour les gros efforts, en approchant de 1:00 aux 100 m. <b style="color:#b3262e">Eau rougie :</b> le nageur perd de la vitesse. Avec un pied raide, les orteils restent en crochet : le battement pousse moins et freine.</p>
+<p class="note"><b style="color:var(--push)">Vert dans l'eau :</b> un appui se crée. La surface du nuage suit la force de l'appui, allure comprise : force double, surface double. Aux pieds, le nuage est plus serré qu'aux mains, à force égale. Plus le vert est foncé, plus l'appui est fort, puis il vire au <b style="color:#7a12e0">violet</b> pour les gros efforts, en approchant de 1:00 aux 100 m. <b style="color:#b3262e">Eau rougie :</b> le nageur perd de la vitesse. Avec un pied raide, les orteils restent en crochet : le battement pousse moins et freine.</p>
 <p class="note"><b>Entre la tête et l'épaule :</b> la surface colorée montre l'ouverture du bras qui s'allonge. Le point marque la pommette. Surface verte : l'épaule vient la toucher. Jaune puis rouge, elle est restée en arrière. Pendant la respiration, le point passe à l'oreille, qui se pose sur l'épaule : bleu, c'est un contact de passage ; orange, il est tenu trop longtemps et le bras attend.</p>
 <p class="note"><b>Nageur fantôme, en dessous :</b> il fait le même geste, mais à vitesse constante. Le trait blanc part de sa tête. Si le nageur le dépasse, il est en avance. L'étiquette donne l'écart réel, l'image le montre grossi 10 fois. Il se cache en gros plan, de face, de dessus et de dessous.</p>
 <div class="chk"><label><input type="checkbox" id="flow" checked>Eau verte et rouge</label><label><input type="checkbox" id="ghost" checked>Nageur fantôme</label><label><input type="checkbox" id="gap" checked>Ouverture tête-épaule</label><label><input type="checkbox" id="tags" checked>Étiquettes</label><label><input type="checkbox" id="tint" checked>Membres colorés</label><label><input type="checkbox" id="water" checked>Surface de l'eau</label></div>
-<p class="note">Un doigt pour tourner, deux doigts pour zoomer ou déplacer. Lecture ×1 = temps réel. De 2:00 à 1:20, la cadence et la longueur de cycle suivent tes longueurs Garmin : 10,8 cycles par 25 m jusqu'à 1:50, 11 vers 1:31, 12 à 1:20, et une progression régulière entre ces points. Sous 1:20, le nageur garde un battement à 2 temps symétrique et gagne peu à peu l'efficacité de Sun Yang : 32 cycles par minute dès 1:10. C'est alors la longueur de cycle qui augmente. Modèle pédagogique : l'appui dépend de l'orientation de la paume, de la vitesse de la main et de son accélération. Sans bras allongé devant, le corps freine un peu plus. Force et vitesse sont estimées, pas mesurées sur ta nage.</p>
+<p class="note">Un doigt pour tourner, deux doigts pour zoomer ou déplacer. Lecture ×1 = temps réel. De 2:00 à 1:20, la cadence et la longueur de cycle suivent tes longueurs Garmin : 10,8 cycles par 25 m jusqu'à 1:50, 11 vers 1:31, 12 à 1:20, et une progression régulière entre ces points. Sous 1:20, le nageur garde un battement à 2 temps symétrique et gagne peu à peu l'efficacité de Sun Yang : 32 cycles par minute dès 1:10. C'est alors la longueur de cycle qui augmente. Le coup de pied devient plus bref, plus sec et moins ample : 0,36 s à 1:51, 0,18 s à 1:00. Modèle pédagogique : l'appui dépend de l'orientation de la paume, de la vitesse de la main et de son accélération. Sans bras allongé devant, le corps freine un peu plus. Force et vitesse sont estimées, pas mesurées sur ta nage.</p>
 </section></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -191,6 +191,7 @@ const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.58,side:T
 const body=new THREE.Group();S.add(body);
 const NT=66,NA=46,NL=58,torso=new Loft(NT,mat,body),arms=[new Loft(NA,mat,body),new Loft(NA,mat,body)],legs=[new Loft(NL,mat,body),new Loft(NL,mat,body)],NK=22,neck=new Loft(NK,mat,body),NB=18,lats=[new Loft(NB,mat,body),new Loft(NB,mat,body)],traps=[new Loft(NB,mat,body),new Loft(NB,mat,body)],CN=34,CW=25,clav=[0,1].map(()=>{const g=new THREE.BufferGeometry(),p=new Float32Array(CN*CW*3),c=new Float32Array(CN*CW*3),ix=[];for(let i=0;i<CN-1;i++)for(let j=0;j<CW-1;j++){const a=i*CW+j;ix.push(a,a+1,a+CW,a+1,a+CW+1,a+CW)}g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(ix);const m=new THREE.Mesh(g,mat);m.frustumCulled=false;body.add(m);return{p,c,g,m,done(){g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;g.computeVertexNormals()}}}),tips=[1,2].map(()=>{const o=new THREE.Mesh(new THREE.SphereGeometry(.0105,14,10),new THREE.MeshLambertMaterial({color:'#7a3a26'}));body.add(o);return o});
 const col=h=>new THREE.Color(h).convertSRGBToLinear(),C={go:col('#2fae55'),long:col('#ffc928'),hold:col('#6cc5e0'),wait:col('#06283d')};
+let PUSH=.503;const cDark=col('#0a5a28'),cVio=col('#7a12e0'),effort=f=>{const N=f*PUSH/.503;return C.go.clone().lerp(cDark,clamp((N-.8)/3,0,1)).lerp(cVio,sm(3,4.2,N))}; // membre qui pousse : même échelle de couleur que le nuage
 let sex,skin,suit,hands=[],toes=[],head,scale=1;
 function sphere(r,sx,sy,sz,m,p,x,y,z){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);p.add(o);return o}
 function mkHand(side,f){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:skin,roughness:.58});const k=f?.9:1;
@@ -247,7 +248,9 @@ const front=k=>!!breath&&k==(breath>0?1:0), tm=k=>mode==1&&front(k)?2:mode; // k
 // allure visée (secondes aux 100 m). Sous 1:20 : battement 2 temps symétrique, cadence qui descend de 36 à 32 (Sun Yang) cycles/min entre 1:20 et 1:10. Le battement 4 temps reste codé mais désactivé (four)
 let pace=111;const four=()=>false,PK=()=>111/pace,N25=()=>{const v=100/pace,K=[[100/110,10.8],[100/91,11],[100/80,12]];if(v<=K[0][0])return 10.8;const i=v<K[1][0]?0:1,[a,x]=K[i],[b,y]=K[i+1];return x+(y-x)*clamp((v-a)/(b-a),0,1)},LCY=()=>25/N25(),CYC=()=>pace<80?60/(31.9+4.1*clamp((pace-70)/10,0,1)):LCY()*pace/100; // Garmin : 32 longueurs d'un 800 m (10,8 cycles par 25 m vers 1:50, 11 vers 1:31) et une longueur à 1:20 (12)
 const kickEv=k=>{const m=j=>KICK[tm(j)]-.01+(j?0:.5),T=breath<0?0:1;return!four()?[m(k)]:k==T?[m(k),m(k)+.32]:[m(k),m(T)+.16]};
-const kickV=(p,k)=>{const e=kickEv(k);if(e.length<2)return[mod(p-e[0]),0];const a=mod(p-e[0]),b=mod(p-e[1]),i=a<b?0:1,u=i?b:a,d=mod(e[1-i]-e[i]),B=.10;return[u<B?u/B*.17:.17+(u-B)/(d-B)*.83,i]};
+// plus on va vite, plus le coup de pied est bref (0,36 s à 1:51, 0,18 s à 1:00), sec et peu ample
+const SNAP=()=>clamp((111-pace)/51,0,1),KT=()=>pace>111?.14*CYC():.359*(1-.5*SNAP()**.6),KB=()=>KT()/CYC();
+const kickV=(p,k)=>{const e=kickEv(k);if(e.length<2){const u=mod(p-e[0]),B=KB();return[u<B?u/B*.14:.14+(u-B)/(1-B)*.86,0]}const a=mod(p-e[0]),b=mod(p-e[1]),i=a<b?0:1,u=i?b:a,d=mod(e[1-i]-e[i]),B=.10;return[u<B?u/B*.17:.17+(u-B)/(d-B)*.83,i]};
 const kicking=(p,k)=>kickV(p,k)[0]<.13;
 const FLEX=[1,.5,.05],KICKF=[1,.68,.30],ANKD=[0,.04,.11];let ankle=0; // 0 souple, 1 moyenne, 2 raide : force du battement et freinage ajouté
 const WRIST=18; // pli du poignet au début de l'appui, en degrés
@@ -300,7 +303,7 @@ function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,Bp=breathAmt(p),ps=roll
     { // début de l'appui : léger pli du poignet vers la paume, puis l'avant-bras rattrape la main
       const fl=WRIST*D*sm(TT[3]-.035,TT[3]+.65*(TT[4]-TT[3]),u)*(1-sm(TT[4],TT[5]+.5*(TT[6]-TT[5]),u)),c=Math.cos(fl),q=Math.sin(fl),F0=F.clone();F.multiplyScalar(c).addScaledVector(Y,-q);Y.multiplyScalar(c).addScaledVector(F0,q)}
     anchors['b'+k]=[180-Math.acos(clamp(d1.dot(d2),-1,1))/D,Math.asin(clamp(-d2.y,-1,1))/D,wr.x,wr.y,wr.y+F.y*.19,el.y,s.x,s.y];anchors['c'+k]=Math.acos(clamp(F.dot(d2),-1,1))/D;anchors['a'+k]=wr.clone().addScaledVector(F,.08);anchors['f'+k]=grip(u,tm(k),-Y.x,wr.y);if(fast)return;anchors['s'+k]=s;anchors['e'+k]=el;anchors['w'+k]=sm(.25,.45,r[0])*(f=='back'||f=='go'?0:1);
-    let N=po.clone();const tc=C[f]||skin,ta=f=='back'?0:f=='go'?.8:.62;
+    let N=po.clone();const tc=f=='go'&&!fast?effort(grip(u,tm(k),-Y.x,wr.y)):C[f]||skin,ta=f=='back'?0:f=='go'?.8:.62;
     for(let i=0;i<NA;i++){const l=tot*i/(NA-1),c0=pt(l),c1=pt(Math.min(tot,l+.004)),cb=pt(Math.max(0,l-.004)),T=c1.sub(cb).normalize();
       N.addScaledVector(T,-N.dot(T)).normalize();const B=T.clone().cross(N),l2=Math.max(0,l-d0),rr=(l<d0?.058+.009*sm(0,1,l/d0):lerpT(AR,l2/(L1+L2)*.71+.06,1))*q.arm*scale;
       const la=l-d0,mk=sex=='f'?.45:1,hk=sex=='f'?.9:1,wf=sm(.545,.650,la),th=.0205-.0035*sm(.64,.68,la);arms[k].ring(i,c0,B,N,rr,rr,mix(skin,tc,ta*sm(.10,.22,la)),0,(c,z)=>{if(wf>0){const a=(B.x*c+N.x*z)*Y.x+(B.y*c+N.y*z)*Y.y+(B.z*c+N.z*z)*Y.z,e=1/Math.sqrt((a/th)**2+Math.max(0,1-a*a)/(.0335*hk)**2);return(e-rr)*wf}return mk*((z<0?.006:0)*-z*bell(la,.215,.065)+(z>0?.006:0)*z*bell(la,.19,.075)+.008*bell(la,.07,.05)+.006*Math.abs(c)*bell(la,.43,.05))})}
@@ -336,8 +339,8 @@ function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,Bp=breathAmt(p),ps=roll
     g.position.copy(wr);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F,Y,Z));g.userData.m.color.copy(mix(skin,tc,ta));
   });
   /* jambes : 0 = droite (avec la main gauche), 1 = gauche (avec la main droite) */
-  [1,-1].forEach((sd,k)=>{const[v,xk]=kickV(p,k),fk=four(),th=(spline(LT,LK,v,0)*(fk?.72:1)-(fk?1:0))*D,kn=spline(LT,LK,v,1)*(fk?.48:1)*D,on=sm(0,.02,v)*(1-sm(.12,.17,v));
-    const lat=V(0,-Math.sin(ph),Math.cos(ph)),up=V(0,Math.cos(ph),Math.sin(ph)),hp=at(.985,0,sd*q.hip,ph);
+  [1,-1].forEach((sd,k)=>{const[v,xk]=kickV(p,k),fk=four(),sn=SNAP(),th=(spline(LT,LK,v,0)*(fk?.72:1-.18*sn)-(fk?1:0))*D,kn=spline(LT,LK,v,1)*(fk?.48:1-.42*sn)*D,on=sm(0,.02,v)*(1-sm(.12,.17,v));
+    const kf=(xk?.42:.55)*KICKF[ankle]*(fk?1:.14/KB()*(1+1.05*sn))*Math.sin(Math.PI*clamp(v/.14,0,1))**2,kc=fast?C.go:effort(kf);const lat=V(0,-Math.sin(ph),Math.cos(ph)),up=V(0,Math.cos(ph),Math.sin(ph)),hp=at(.985,0,sd*q.hip,ph);
     const dir=a=>V(-Math.cos(a),0,0).addScaledVector(up,-Math.sin(a)),thL=.455,shL=.45,ba=th-kn;
     let c=hp.clone(),last=0;const up2=bell(v,.34,.12),fx=FLEX[ankle],fo=ba+.72-.68*fx-on*(.06+.17*fx)+up2*.14*fx,tip=-on*.26*fx+up2*.16*fx; // cheville : souple, le pied suit l'eau ; raide, il reste en crochet
     for(let i=0;i<NL;i++){const l=1.155*i/(NL-1),n=12;
@@ -345,10 +348,10 @@ function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,Bp=breathAmt(p),ps=roll
       for(let j=0;j<n;j++)c.addScaledVector(dir(ang(last+(l-last)*(j+.5)/n)),(l-last)/n);last=l;
       const a=ang(l),T=dir(a),W=up.clone().multiplyScalar(Math.cos(a)).addScaledVector(V(1,0,0),-Math.sin(a));
       const conv=V(0,0,0).addScaledVector(lat,-sd*(q.hip-.05)*sm(.05,.85,l)),ft=sm(.9,1,l),b=(ft?scale**(1-ft):scale)*(l<.9?q.leg:1);
-      if(!fast)legs[k].ring(i,c.clone().add(conv),lat,W,lerpT(LR,l,1)*b,lerpT(LR,l,2)*b,mix(sex=='h'&&l<.30||sex=='f'&&l<.05?suit:skin,C.go,.8*on*sm(.34,.5,l)),0,(cc,z)=>(z>0?z:0)*(.013*bell(l,.60,.075)+.006*bell(l,.22,.10)+.017*bell(l,.935,.022))+(z<0?-z:0)*(.009*bell(l,.20,.11)+.006*bell(l,.455,.022)+.005*bell(l,.99,.04))+Math.abs(cc)*.006*bell(l,.905,.014));
-      if(!fast&&i==NL-3){const g=toes[k];g.position.copy(c).add(conv);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(T,W,T.clone().cross(W)));g.userData.m.color.copy(mix(skin,C.go,.8*on))}
+      if(!fast)legs[k].ring(i,c.clone().add(conv),lat,W,lerpT(LR,l,1)*b,lerpT(LR,l,2)*b,mix(sex=='h'&&l<.30||sex=='f'&&l<.05?suit:skin,kc,.8*on*sm(.34,.5,l)),0,(cc,z)=>(z>0?z:0)*(.013*bell(l,.60,.075)+.006*bell(l,.22,.10)+.017*bell(l,.935,.022))+(z<0?-z:0)*(.009*bell(l,.20,.11)+.006*bell(l,.455,.022)+.005*bell(l,.99,.04))+Math.abs(cc)*.006*bell(l,.905,.014));
+      if(!fast&&i==NL-3){const g=toes[k];g.position.copy(c).add(conv);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(T,W,T.clone().cross(W)));g.userData.m.color.copy(mix(skin,kc,.8*on))}
       if(i==NL-5)anchors['l'+k]=c.clone().add(conv)}
-    anchors['g'+k]=(xk?.42:.55)*KICKF[ankle]*Math.sin(Math.PI*clamp(v/.14,0,1))**2;if(!fast)legs[k].done()});
+    anchors['g'+k]=kf;if(!fast)legs[k].done()});
   if(fast)return;
   /* tête */
   const Ba=breathAmt(p),br=-breath*97*D*Ba;head.userData.mouth.scale.set(.0115*Ba+.0001,.006,.0165*(.5+.5*Ba));head.userData.mouth.visible=Ba>.25;
@@ -370,18 +373,18 @@ function gaps(p){if(typeof gapM=='undefined')return;[1,-1].forEach((sd,k)=>{cons
 setSex('h');
 
 /* ---------- Appuis et vitesse : modèle simplifié, m.dV/dt = appuis - freinage ---------- */
-const NS=240,KD=.5,SHORT=.20;let sim,CY=60/23,PUSH=.503;const memo={};
-function forces(){const K=['a0','a1','l0','l1'],key=[mode,accel,ankle,shy,breath,sex,four()].join();if(memo.key==key)return memo.s;const s={P:{},F:{},e:[]};for(const k of K){s.P[k]=[];s.F[k]=[]}
+const NS=240,KD=.5,SHORT=.20;let sim,CY=60/23;const memo={},cache=new Map();
+function forces(){const K=['a0','a1','l0','l1'],key=[mode,accel,ankle,shy,breath,sex,pace].join();if(memo.key==key)return memo.s;if(cache.has(key)){memo.key=key;return memo.s=cache.get(key)}const s={P:{},F:{},e:[]};for(const k of K){s.P[k]=[];s.F[k]=[]}
   for(let i=0;i<NS;i++){pose(i/NS,true);for(const k of K){s.P[k].push(anchors[k].clone());s.F[k].push(anchors[(k[0]=='a'?'f':'g')+k[1]])}s.e.push(Math.max(...[0,1].map(k=>{const w=arm(mod(i/NS-(k?.5:0)),tm(k));return sm(.38,.66,w[0])*(1-sm(-.02,.06,w[1]))})))}
-  memo.key=key;return memo.s=s}
+  if(cache.size>200)cache.clear();cache.set(key,s);memo.key=key;return memo.s=s}
 function swim(f0,ank){const s={P:f0.P,F:f0.F,e:f0.e,v:[],x:[],a:[]};let v=100/pace;const dt=CY/NS;for(let c=0;c<12;c++){let x=0;for(let i=0;i<NS;i++){let f=0;for(const k in s.F)f+=s.F[k][i];const a=PUSH*f-KD*(1+ANKD[ank]+SHORT*(1-s.e[i]))*v*v;s.v[i]=v;s.a[i]=a;s.x[i]=x;x+=v*dt;v+=a*dt}s.L=x}
   s.mean=s.L/CY;{let c=0;for(let i=0;i<NS;i++)c+=s.x[i]-s.mean*i*dt;s.c0=c/NS} // avance moyenne sur un nageur à vitesse constante : ramenée à zéro
   return s}
 // l'effort est réglé pour que le geste recherché tienne l'allure visée ; les défauts sont ensuite nagés avec ce même effort
-function simulate(){CY=CYC();const rk=breath+'|'+four()+'|'+sex;if(memo.rk!=rk){const o=[mode,accel,ankle,shy];mode=accel=ankle=shy=0;memo.ref=forces();memo.rk=rk;[mode,accel,ankle,shy]=o}
+function simulate(){CY=CYC();const rk=breath+'|'+pace+'|'+sex;if(memo.rk!=rk){const o=[mode,accel,ankle,shy];mode=accel=ankle=shy=0;memo.ref=forces();memo.rk=rk;[mode,accel,ankle,shy]=o}
   PUSH=.503*PK()**2;for(let i=0;i<7;i++)PUSH*=(100/pace/swim(memo.ref,0).mean)**2;sim=swim(forces(),ankle);window.__sim=sim;paceInfo()}
 const mmss=x=>{x=Math.round(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-function paceInfo(){$('ttl').textContent='Crawl '+(four()?4:2)+' temps';const real=100/sim.mean;$('pv').textContent=mmss(pace)+' /100 m';$('pi').innerHTML=`${Math.round(60/CY)} cycles par minute, ${fr(sim.L)} m par cycle, puissance ×${fr(PK()**3,1)}. `+(four()?'<b>Battement 4 temps, à la Sun Yang.</b>':'<b>Battement 2 temps, '+(pace<80?'efficacité à la Sun Yang':pace>120?'longueur de cycle gardée à 2,31 m':'cadence de tes longueurs Garmin')+'.</b>')+(real-pace>=1?` Avec ce geste, le même effort donne seulement ${mmss(real)}.`:'')}
+function paceInfo(){$('ttl').textContent='Crawl '+(four()?4:2)+' temps';const real=100/sim.mean;$('pv').textContent=mmss(pace)+' /100 m';$('pi').innerHTML=`${Math.round(60/CY)} cycles par minute, ${fr(sim.L)} m par cycle, puissance ×${fr(PK()**3,1)}, coup de pied de ${fr(KT())} s. `+(four()?'<b>Battement 4 temps, à la Sun Yang.</b>':'<b>Battement 2 temps, '+(pace<80?'efficacité à la Sun Yang':pace>120?'longueur de cycle gardée à 2,31 m':'cadence de tes longueurs Garmin')+'.</b>')+(real-pace>=1?` Avec ce geste, le même effort donne seulement ${mmss(real)}.`:'')}
 const samp=(A,p)=>{const q=mod(p)*NS,i=Math.floor(q)%NS,j=(i+1)%NS,f=q-Math.floor(q);return A[i]+(A[j]-A[i])*f};
 const distAt=p=>{const n=Math.floor(p),q=(p-n)*NS,i=Math.floor(q),f=q-i,b=i+1<NS?sim.x[i+1]:sim.L;return n*sim.L+sim.x[i]+(b-sim.x[i])*f};
 /* nuages verts : ils restent dans l'eau là où l'appui a été pris */
@@ -392,7 +395,7 @@ const blue=new THREE.Color('#1593bd'),rose=new THREE.Color('#f58389'),wBlue=new 
 function paint(p,D0){const loss=flow?clamp((-samp(sim.a,p)/PK()**2-.03)/.28,0,1):0;S.background.copy(blue).lerp(rose,Math.sqrt(loss)*.8);S.fog.color.copy(S.background);water.material.color.copy(wBlue).lerp(wRose,loss*.9);water.material.opacity=.30+.12*loss;floor.material.color.setRGB(1,1-.26*loss,1-.24*loss);
   for(const k in puffs)puffs[k].forEach((o,j)=>{const age=j/PUFF,q=p-age*.30,f=samp(sim.F[k],q),on=flow&&f>.03;o.visible=on;if(!on)return;
     const i=Math.floor(mod(q)*NS)%NS,P=sim.P[k][i],fd=(1-age)**1.3;o.position.set(P.x-(D0-distAt(cyc+q)),Math.min(P.y,-.06),P.z);
-    const N=f*PUSH/.503,h=clamp((N-.5)/3,0,1),vi=sm(2.8,6,N);o.scale.setScalar(.27*Math.sqrt(N)*(1+.5*age));o.material.color.copy(gLo).lerp(gHi,h).lerp(gVi,vi);o.material.opacity=clamp(.30+.30*N,0,.92)*fd})}
+    const N=f*PUSH/.503,h=clamp((N-.5)/3,0,1),vi=sm(3,4.2,N);o.scale.setScalar((k[0]=='l'?.20:.27)*Math.sqrt(N)*(1+.5*age));o.material.color.copy(gLo).lerp(gHi,h).lerp(gVi,vi);o.material.opacity=clamp(.30+.30*N,0,.92)*(k[0]=='l'?fd**.6:fd)})}
 
 /* ---------- Commandes ---------- */
 const VIEWS={'Épaule gauche':[.75,-1.3,.42],'Épaule droite':[.75,-1.3,-.42],'Pectoraux':[.22,-1.25,0],'Respiration':[.25,.32,.92],'De 3/4':[2.3,1.0,2.7],'Profil droit':[.05,-.12,3.9],'Profil gauche':[.05,-.12,-3.9],'De face':[3.7,-.1,.02],'Pieds':[-1.0,-.35,1.15],'De dessous':[.0,-1.62,.02],'De dessus':[0,3.9,.02],'De derrière':[-3.9,.2,.02],'Sous l\'eau':[2.1,-.95,2.3]};
