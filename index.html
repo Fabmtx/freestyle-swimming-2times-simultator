@@ -52,7 +52,7 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 <p id="cap" aria-live="off"></p>
 <div class="play"><button id="prev" aria-label="Reculer d'une image">◀</button><button id="pp">Pause</button><button id="next" aria-label="Avancer d'une image">▶</button><button id="key">Moment clé</button>
 <label class="speed"><span>Lecture : <b id="sv"></b></span><input id="speed" type="range" min="0.05" max="1.5" step="0.05" value="0.35"></label></div>
-<label class="speed pace"><span>Allure : <b id="pv"></b></span><input id="pace" type="range" min="60" max="130" step="1" value="79" aria-label="Allure aux 100 mètres, de 2:10 à 1:00"></label>
+<label class="speed pace"><span>Allure : <b id="pv"></b></span><input id="pace" type="range" min="35" max="130" step="1" value="79" aria-label="Allure aux 100 mètres, de 2:35 à 1:00"></label>
 <p class="note" id="pi"></p>
 <div class="time" id="time"></div>
 <div class="opts">
@@ -388,7 +388,8 @@ function swim(f0,ank){const s={P:f0.P,F:f0.F,e:f0.e,v:[],x:[],a:[]};let v=100/pa
 function simulate(){CY=CYC();const rk=breath+'|'+pace+'|'+sex;if(memo.rk!=rk){const o=[mode,accel,ankle,shy];mode=accel=ankle=shy=0;memo.ref=forces();memo.rk=rk;[mode,accel,ankle,shy]=o}
   PUSH=.503*PK()**2;for(let i=0;i<7;i++)PUSH*=(100/pace/swim(memo.ref,0).mean)**2;sim=swim(forces(),ankle);window.__sim=sim;paceInfo()}
 const mmss=x=>{x=Math.round(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
-function paceInfo(){$('ttl').textContent='Crawl '+(four()?4:2)+' temps';const real=100/sim.mean;$('pv').textContent=mmss(pace)+' /100 m';$('pi').innerHTML=`${Math.round(60/CY)} cycles par minute, ${fr(sim.L)} m par cycle, puissance ×${fr(PK()**3,1)}, coup de pied de ${fr(KT())} s. `+(four()?'<b>Battement 4 temps, à la Sun Yang.</b>':'<b>Battement 2 temps, '+(pace<80?'efficacité à la Sun Yang':pace>120?'longueur de cycle gardée à 2,31 m':'cadence de tes longueurs Garmin')+'.</b>')+(real-pace>=1?` Avec ce geste, le même effort donne seulement ${mmss(real)}.`:'')}
+// pace = allure que cet effort donnerait avec le geste recherché. Le curseur, lui, montre l'allure réelle du geste choisi
+let drag=false;function paceInfo(){$('ttl').textContent='Crawl '+(four()?4:2)+' temps';const real=100/sim.mean;$('pv').textContent=mmss(real)+' /100 m';$('pace').setAttribute('aria-valuetext',mmss(real));if(!drag)$('pace').value=190-real;$('pi').innerHTML=`${Math.round(60/CY)} cycles par minute, ${fr(sim.L)} m par cycle, puissance ×${fr(PK()**3,1)}, coup de pied de ${fr(KT())} s. `+(four()?'<b>Battement 4 temps, à la Sun Yang.</b>':'<b>Battement 2 temps, '+(pace<80?'efficacité à la Sun Yang':pace>120?'longueur de cycle gardée à 2,31 m':'cadence de tes longueurs Garmin')+'.</b>')+(real-pace>=1?` <b style="color:#b3262e">${Math.round(real-pace)} s perdues aux 100 m :</b> avec le geste recherché, le même effort donnerait ${mmss(pace)}.`:'')}
 const samp=(A,p)=>{const q=mod(p)*NS,i=Math.floor(q)%NS,j=(i+1)%NS,f=q-Math.floor(q);return A[i]+(A[j]-A[i])*f};
 const distAt=p=>{const n=Math.floor(p),q=(p-n)*NS,i=Math.floor(q),f=q-i,b=i+1<NS?sim.x[i+1]:sim.L;return n*sim.L+sim.x[i]+(b-sim.x[i])*f};
 /* nuages verts : ils restent dans l'eau là où l'appui a été pris */
@@ -424,7 +425,7 @@ function bars(){simulate();const row=(n,fn)=>{let o='',a=0,N=400;for(let i=1;i<=
   const s=$('scrub'),mv=e=>{const b=s.getBoundingClientRect();t=clamp((e.clientX-b.left)/b.width,0,.9999);play(false)};s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>{if(e.buttons)mv(e)}}
 function play(v){playing=v;$('pp').textContent=v?'Pause':'Lecture'}
 function spd(){speed=+$('speed').value;$('sv').textContent='×'+speed.toFixed(2).replace('.',',')}
-$('speed').oninput=spd;let pr=0;$('pace').oninput=()=>{pace=190-$('pace').value;$('pace').setAttribute('aria-valuetext',mmss(pace));if(!pr)pr=requestAnimationFrame(()=>{pr=0;bars()})};$('pp').onclick=()=>play(!playing);const step=d=>{play(false);t=mod(t+d)};$('prev').onclick=()=>step(-.01);$('next').onclick=()=>step(.01);
+$('speed').oninput=spd;let pr=0;const aim=()=>{pace=clamp((190-$('pace').value)*pace*sim.mean/100,60,155)};$('pace').oninput=()=>{drag=true;if(!pr)pr=requestAnimationFrame(()=>{pr=0;aim();bars()})};$('pace').onchange=()=>{if(pr){cancelAnimationFrame(pr);pr=0}aim();bars();aim();drag=false;bars()};$('pp').onclick=()=>play(!playing);const step=d=>{play(false);t=mod(t+d)};$('prev').onclick=()=>step(-.01);$('next').onclick=()=>step(.01);
 $('key').onclick=()=>{play(false);t=mode==3?(t>.05&&t<.5?.93:.43):mode?(t<.4||t>.9?.70:.20):(t>.02&&t<.5?.545:.045)};
 $('mode').onchange=e=>{mode=+e.target.value;bars()};$('accel').onchange=e=>{accel=+e.target.value;bars()};$('ankle').onchange=e=>{ankle=+e.target.value;bars()};$('shy').onchange=e=>{shy=+e.target.value;bars()};$('gap').onchange=e=>gapOn.v=e.target.checked;$('ghost').onchange=()=>{if(!moved)go(view)};$('flow').onchange=e=>flow=e.target.checked;$('sex').onchange=e=>{setSex(e.target.value);simulate()};$('breath').onchange=e=>{breath=+e.target.value;bars();if(view=='Respiration'&&!moved)go(view)};
 $('tint').onchange=e=>tint=e.target.checked;$('water').onchange=e=>water.visible=e.target.checked;
