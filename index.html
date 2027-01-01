@@ -15,6 +15,9 @@ button,select,input{font:inherit;color:inherit}
 #stage{position:relative;background:var(--pool);overflow:hidden;min-height:46vh}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #stage h1{position:absolute;left:16px;top:12px;margin:0;font-size:clamp(20px,3.4vw,32px);line-height:1.05;font-weight:800;font-stretch:112%;color:#fff;pointer-events:none}
+#brk{position:absolute;right:12px;top:10px;width:min(190px,44%);padding:4px 8px 7px;border-radius:6px;background:#06283dc9;color:#fff;font-size:14px;line-height:1.35;pointer-events:none;z-index:2}
+.bb{display:flex;height:10px;border-radius:3px;overflow:hidden;background:#ffffff2e}.bb i{flex:none}.bb.pw{position:relative}#pai{background:#2fd06a}#pli{background:#bdf3d0}#pm{position:absolute;top:0;bottom:0;width:2px;background:#fff}#bwi{background:#fff}#bbi{background:#ff8a1f}#bfi{background:#d81e1e}#bai{background:#ffe03a}#bgi{background:#ff3d9a}
+#pf i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #06283d55}#pf span{white-space:nowrap;margin-right:10px}
 #msg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:24px;text-align:center}
 .tag{position:absolute;left:0;top:0;padding:2px 8px;border-radius:4px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;color:var(--ink);background:#fff}
 .tag.go{background:var(--push);color:#fff}.tag.long{background:var(--long)}.tag.hold{background:var(--hold)}.tag.wait{background:var(--ink);color:#fff}
@@ -23,6 +26,7 @@ button,select,input{font:inherit;color:inherit}
 </style></head><body>
 <div class="app">
 <section id="stage" aria-label="Nageur en 3D, faire glisser pour tourner"><h1 id="ttl">Crawl 2 temps</h1><div id="msg">Chargement du nageur…</div>
+<div id="brk"><span>Frein <b id="bx"></b></span><div class="bb"><i id="bwi"></i><i id="bbi"></i><i id="bfi"></i><i id="bai"></i><i id="bgi"></i></div><span>Puissance <b id="px"></b></span><div class="bb pw"><i id="pai"></i><i id="pli"></i><u id="pm"></u></div></div>
 <div class="views" id="views"></div></section>
 <style>
 .panel{width:100%;max-width:1240px;margin:auto;padding:12px 16px 20px;display:grid;gap:12px}
@@ -47,6 +51,7 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 .chk input{width:22px;height:22px;accent-color:var(--pool)}
 .note{margin:0;font-size:14px;max-width:75ch}
 @media(min-width:900px){#cap{min-height:1.5em}}
+@media(max-width:600px){#brk{width:202px;display:grid;grid-template-columns:104px 1fr;gap:0 6px;align-items:center;padding:3px 8px;font-size:13px;line-height:17px;top:6px;right:8px;white-space:nowrap}#brk .bb{height:9px}}
 </style>
 <section class="panel">
 <p id="cap" aria-live="off"></p>
@@ -54,6 +59,7 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 <label class="speed"><span>Lecture : <b id="sv"></b></span><input id="speed" type="range" min="0.05" max="1.5" step="0.05" value="0.35"></label></div>
 <label class="speed pace"><span>Allure : <b id="pv"></b></span><input id="pace" type="range" min="35" max="130" step="1" value="79" aria-label="Allure aux 100 mètres, de 2:35 à 1:00"></label>
 <p class="note" id="pi"></p>
+<p class="note" id="pf"></p>
 <div class="time" id="time"></div>
 <div class="opts">
 <label>Geste<select id="mode"><option value="0">Recherché</option><option value="1">Rattrapé, trop tard</option><option value="3">Anticipé, trop tôt</option></select></label>
@@ -63,9 +69,11 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 <label>1,90 m, 95 kg<select id="sex"><option value="h">Homme</option><option value="f">Femme</option></select></label>
 <label>Respiration<select id="breath"><option value="0">Sans</option><option value="1" selected>À droite</option><option value="-1">À gauche</option></select></label></div>
 <p class="note"><b style="color:var(--push)">Vert dans l'eau :</b> un appui se crée. La surface du nuage suit la force de l'appui, allure comprise : force double, surface double. Aux pieds, le nuage est plus serré qu'aux mains, à force égale. Plus le vert est foncé, plus l'appui est fort, puis il vire au <b style="color:#7a12e0">violet</b> pour les gros efforts, en approchant de 1:00 aux 100 m. <b style="color:#b3262e">Eau rougie :</b> le nageur perd de la vitesse. Avec un pied raide, les orteils restent en crochet : le battement pousse moins et freine.</p>
+<p class="note"><b>La puissance :</b> c'est la poussée multipliée par la vitesse, à chaque instant. Vert puis violet, les bras ; vert pâle, les pieds. Le trait blanc est la moyenne du cycle. ×1 correspond à ta moyenne à 1:51. Avec un geste raté, l'effort reste le même, mais la puissance utile baisse.</p>
+<p class="note"><b>Les freins :</b> <b>écume blanche</b>, les vagues devant la tête, en V, et la traînée derrière les pieds. Sur la surface, clair = crête, foncé = creux ; de profil, la ligne blanche suit la hauteur de l'eau. <b style="color:#b85600">Orange</b>, la pression sur la tête et les épaules, puis les remous derrière les pieds. <b style="color:#b3262e">Rouge</b>, les pieds en crochet. <b style="color:#c2136b">Rose</b>, l'eau qui s'engouffre entre la tête et l'épaule quand elles ne se touchent pas. <b style="color:#806400">Jaune</b>, aucun bras allongé devant pour fendre l'eau. La taille suit la force, à la même échelle que les appuis verts. « Frein ×2 » veut dire deux fois plus qu'à 1:51. La part des vagues est une estimation : les études vont de 5 à 60 %.</p>
 <p class="note"><b>Entre la tête et l'épaule :</b> la surface colorée montre l'ouverture du bras qui s'allonge. Le point marque la pommette. Surface verte : l'épaule vient la toucher. Jaune puis rouge, elle est restée en arrière. Pendant la respiration, le point passe à l'oreille, qui se pose sur l'épaule : bleu, c'est un contact de passage ; orange, il est tenu trop longtemps et le bras attend.</p>
 <p class="note"><b>Nageur fantôme, en dessous :</b> il fait le même geste, mais à vitesse constante. Le trait blanc part de sa tête. Si le nageur le dépasse, il est en avance. L'étiquette donne l'écart réel, l'image le montre grossi 10 fois. Il se cache en gros plan, de face, de dessus et de dessous.</p>
-<div class="chk"><label><input type="checkbox" id="flow" checked>Eau verte et rouge</label><label><input type="checkbox" id="ghost" checked>Nageur fantôme</label><label><input type="checkbox" id="gap" checked>Ouverture tête-épaule</label><label><input type="checkbox" id="tags" checked>Étiquettes</label><label><input type="checkbox" id="tint" checked>Membres colorés</label><label><input type="checkbox" id="water" checked>Surface de l'eau</label></div>
+<div class="chk"><label><input type="checkbox" id="flow" checked>Eau verte et rouge</label><label><input type="checkbox" id="drg" checked>Freins</label><label><input type="checkbox" id="ghost" checked>Nageur fantôme</label><label><input type="checkbox" id="gap" checked>Ouverture tête-épaule</label><label><input type="checkbox" id="tags" checked>Étiquettes</label><label><input type="checkbox" id="tint" checked>Membres colorés</label><label><input type="checkbox" id="water" checked>Surface de l'eau</label></div>
 <p class="note">Un doigt pour tourner, deux doigts pour zoomer ou déplacer. Lecture ×1 = temps réel. De 2:00 à 1:20, la cadence et la longueur de cycle suivent tes longueurs Garmin : 10,8 cycles par 25 m jusqu'à 1:50, 11 vers 1:31, 12 à 1:20, et une progression régulière entre ces points. Sous 1:20, le nageur garde un battement à 2 temps symétrique et gagne peu à peu l'efficacité de Sun Yang : 32 cycles par minute dès 1:10. C'est alors la longueur de cycle qui augmente. Le coup de pied devient plus bref, plus sec et moins ample : 0,36 s à 1:51, 0,18 s à 1:00. Modèle pédagogique : l'appui dépend de l'orientation de la paume, de la vitesse de la main et de son accélération. Sans bras allongé devant, le corps freine un peu plus. Force et vitesse sont estimées, pas mesurées sur ta nage.</p>
 </section></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -183,7 +191,11 @@ const line=new THREE.Mesh(new THREE.PlaneGeometry(40,.25),new THREE.MeshBasicMat
 const marks=new THREE.Group(),lanes=[new THREE.Group(),new THREE.Group()];marks.add(...lanes);for(let i=-9;i<=9;i++)for(const z of[-1.6,1.6]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.42,12),new THREE.MeshStandardMaterial({color:i%2?'#ffffff':'#0a4f78',roughness:.5}));b.rotation.z=Math.PI/2;b.position.set(i,0,z);lanes[z>0?1:0].add(b)}S.add(marks);
 const wg=new THREE.PlaneGeometry(16,7,72,36);wg.rotateX(-Math.PI/2);{const p=wg.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i)/8,v=p.getZ(i)/3.5;p.setX(i,8*(.24*u+.76*u**3)+.15);p.setZ(i,3.5*(.22*v+.78*v**3))}} // maille fine autour du nageur
 // surface : vaguelettes, petite vague d'étrave devant la tête et creux à côté de la bouche, où l'on respire
-const surf=(x,z,d,w,B)=>{const X=x+d,c=breath*.12;const g=B*Math.exp(-(((x-.13)/.20)**2)-(((z-c)/.16)**2));return (.008*Math.sin(X*5+w*2)+.007*Math.sin(z*6+X*2.3+w*2.6))*(1-.75*g)+.018*clamp(PK()**1.2,.8,2)*Math.exp(-(((x-.45)/.13)**2)-((z/.26)**2))-.053*B*Math.exp(-(((x-.13)/.17)**2)-(((z-c)/.13)**2))};
+// vagues créées par le nageur : hauteur selon la vitesse au carré, longueur d'onde = 2 pi v2 / g (0,5 m à 1:51, 1,8 m à 1:00, presque la taille du corps)
+const WV={A:.02,L:.52};
+const wake=(x,z)=>{const r=.45-x,a=Math.abs(z);if(r<-.5)return 0;const bow=Math.exp(-((r/.13)**2)-((z/.30)**2));if(r<=0)return WV.A*bow;
+  const tr=.55*Math.cos(2*Math.PI*r/WV.L)*sm(0,.16,r)*Math.exp(-((z/(.35+.25*r))**2)-r/2.6),vee=.75*Math.exp(-(((a-.16-.36*r)/(.07+.05*r))**2)-r/2.0)*sm(0,.2,r);return WV.A*(bow+tr+vee)};
+const surf=(x,z,d,w,B)=>{const X=x+d,c=breath*.12;const g=B*Math.exp(-(((x-.13)/.20)**2)-(((z-c)/.16)**2));return (.008*Math.sin(X*5+w*2)+.007*Math.sin(z*6+X*2.3+w*2.6))*(1-.75*g)+wake(x,z)*(1-.85*g)-.053*B*Math.exp(-(((x-.13)/.17)**2)-(((z-c)/.13)**2))};
 const water=new THREE.Mesh(wg,new THREE.MeshPhongMaterial({color:'#9fe3f5',transparent:true,opacity:.30,side:THREE.DoubleSide,depthWrite:false,shininess:90,specular:'#ffffff'}));water.renderOrder=5;S.add(water);
 
 /* nageur */
@@ -305,7 +317,7 @@ function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,Bp=breathAmt(p),ps=roll
     const F=V(r[3],r[4],sd*r[5]).normalize().multiplyScalar(1-al).addScaledVector(d2,al).normalize(),n=V(r[6],r[7],sd*r[8]);const Y=n.negate().addScaledVector(F,-n.dot(F)).normalize();
     { // début de l'appui : léger pli du poignet vers la paume, puis l'avant-bras rattrape la main
       const fl=WRIST*D*sm(TT[3]-.035,TT[3]+.65*(TT[4]-TT[3]),u)*(1-sm(TT[4],TT[5]+.5*(TT[6]-TT[5]),u)),c=Math.cos(fl),q=Math.sin(fl),F0=F.clone();F.multiplyScalar(c).addScaledVector(Y,-q);Y.multiplyScalar(c).addScaledVector(F0,q)}
-    anchors['b'+k]=[180-Math.acos(clamp(d1.dot(d2),-1,1))/D,Math.asin(clamp(-d2.y,-1,1))/D,wr.x,wr.y,wr.y+F.y*.19,el.y,s.x,s.y];anchors['c'+k]=Math.acos(clamp(F.dot(d2),-1,1))/D;anchors['a'+k]=wr.clone().addScaledVector(F,.08);anchors['f'+k]=grip(u,tm(k),-Y.x,wr.y);if(fast)return;anchors['s'+k]=s;anchors['e'+k]=el;anchors['w'+k]=sm(.25,.45,r[0])*(f=='back'||f=='go'?0:1);
+    anchors['b'+k]=[180-Math.acos(clamp(d1.dot(d2),-1,1))/D,Math.asin(clamp(-d2.y,-1,1))/D,wr.x,wr.y,wr.y+F.y*.19,el.y,s.x,s.y];anchors['c'+k]=Math.acos(clamp(F.dot(d2),-1,1))/D;anchors['a'+k]=wr.clone().addScaledVector(F,.08);anchors['f'+k]=grip(u,tm(k),-Y.x,wr.y);anchors['s'+k]=s;anchors['e'+k]=el;anchors['w'+k]=sm(.25,.45,r[0])*(f=='back'||f=='go'?0:1);if(fast)return;
     let N=po.clone();const tc=f=='go'&&!fast?effort(grip(u,tm(k),-Y.x,wr.y)):C[f]||skin,ta=f=='back'?0:f=='go'?.8:.62;
     for(let i=0;i<NA;i++){const l=tot*i/(NA-1),c0=pt(l),c1=pt(Math.min(tot,l+.004)),cb=pt(Math.max(0,l-.004)),T=c1.sub(cb).normalize();
       N.addScaledVector(T,-N.dot(T)).normalize();const B=T.clone().cross(N),l2=Math.max(0,l-d0),rr=(l<d0?.058+.009*sm(0,1,l/d0):lerpT(AR,l2/(L1+L2)*.71+.06,1))*q.arm*scale;
@@ -356,10 +368,10 @@ function pose(p,fast){const q=SEXES[sex],L1=.353,L2=.277,Bp=breathAmt(p),ps=roll
       if(!fast&&i==NL-3){const g=toes[k];g.position.copy(c).add(conv);g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(T,W,T.clone().cross(W)));g.userData.m.color.copy(mix(skin,kc,.8*on))}
       if(i==NL-5)anchors['l'+k]=c.clone().add(conv)}
     anchors['g'+k]=kf;if(!fast)legs[k].done()});
-  if(fast)return;
+  if(fast&&fast!='g')return; // 'g' : seulement ce qu'il faut pour mesurer l'ouverture tête-épaule
   /* tête */
   const Ba=breathAmt(p),br=-breath*97*D*Ba;head.userData.mouth.scale.set(.0115*Ba+.0001,.006,.0165*(.5+.5*Ba));head.userData.mouth.visible=Ba>.25;
-  {const k=sex=='f'?1.05:1.065;head.scale.set(k,k,k*1.035)}head.position.set(1.788-SH,Y0+.022+Ba*.046,-breath*.022*Ba);head.rotation.set(ps*.08+br,0,-.10);head.updateMatrix();neckPose(ps);gaps(p)}
+  {const k=sex=='f'?1.05:1.065;head.scale.set(k,k,k*1.035)}head.position.set(1.788-SH,Y0+.022+Ba*.046,-breath*.022*Ba);head.rotation.set(ps*.08+br,0,-.10);head.updateMatrix();if(!fast)neckPose(ps);gaps(p)}
 /* ---------- Ouverture entre la tête et l'épaule ---------- */
 const GN=9,gapOn={v:true},GC=['#1fc95a','#ffc928','#ff1238','#ff7a1a','#4f8dff'].map(c=>new THREE.Color(c)),gapM=[0,1].map(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(GN*6),3));const ix=[];for(let i=0;i<GN-1;i++)ix.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2);g.setIndex(ix);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false,depthTest:false,fog:false}));m.frustumCulled=false;m.renderOrder=7;
@@ -377,24 +389,67 @@ function gaps(p){if(typeof gapM=='undefined')return;[1,-1].forEach((sd,k)=>{cons
 setSex('h');
 
 /* ---------- Appuis et vitesse : modèle simplifié, m.dV/dt = appuis - freinage ---------- */
-const NS=240,KD=.5,SHORT=.20;let sim,CY=60/23;const memo={},cache=new Map();
-function forces(){const K=['a0','a1','l0','l1'],key=[mode,accel,ankle,shy,breath,sex,pace].join();if(memo.key==key)return memo.s;if(cache.has(key)){memo.key=key;return memo.s=cache.get(key)}const s={P:{},F:{},e:[]};for(const k of K){s.P[k]=[];s.F[k]=[]}
+const NS=240,KD=.5,SHORT=.20,GAPK=.15;let sim,CY=60/23;const memo={},cache=new Map();
+// ouverture entre la tête et l'épaule du bras qui s'allonge : 0 = contact, 1 = 7 cm ou plus. Ne dépend pas de l'allure
+const gapC=new Map();function gapTab(){const key=[mode,shy,breath,sex].join();if(gapC.has(key))return gapC.get(key);const n=80,a=[],o=[];for(let i=0;i<n;i++){pose(i/n,'g');a.push(Math.max(...[0,1].map(k=>gapM[k].w*sm(1.5,7,gapM[k].cm))))}
+  for(let i=0;i<NS;i++){const q=i/NS*n,j=Math.floor(q);o.push(a[j]+(a[(j+1)%n]-a[j])*(q-j))}gapC.set(key,o);return o}
+function forces(){const K=['a0','a1','l0','l1'],key=[mode,accel,ankle,shy,breath,sex,pace].join();if(memo.key==key)return memo.s;if(cache.has(key)){memo.key=key;return memo.s=cache.get(key)}const s={P:{},F:{},e:[],g:gapTab()};for(const k of K){s.P[k]=[];s.F[k]=[]}
   for(let i=0;i<NS;i++){pose(i/NS,true);for(const k of K){s.P[k].push(anchors[k].clone());s.F[k].push(anchors[(k[0]=='a'?'f':'g')+k[1]])}s.e.push(Math.max(...[0,1].map(k=>{const w=arm(mod(i/NS-(k?.5:0)),tm(k));return sm(.38,.66,w[0])*(1-sm(-.02,.06,w[1]))})))}
   if(cache.size>200)cache.clear();cache.set(key,s);memo.key=key;return memo.s=s}
-function swim(f0,ank){const s={P:f0.P,F:f0.F,e:f0.e,v:[],x:[],a:[]};let v=100/pace;const dt=CY/NS;for(let c=0;c<12;c++){let x=0;for(let i=0;i<NS;i++){let f=0;for(const k in s.F)f+=s.F[k][i];const a=PUSH*f-KD*(1+ANKD[ank]+SHORT*(1-s.e[i]))*v*v;s.v[i]=v;s.a[i]=a;s.x[i]=x;x+=v*dt;v+=a*dt}s.L=x}
+function swim(f0,ank){const s={P:f0.P,F:f0.F,e:f0.e,g:f0.g,v:[],x:[],a:[]};let v=100/pace;const dt=CY/NS;for(let c=0;c<12;c++){let x=0;for(let i=0;i<NS;i++){let f=0;for(const k in s.F)f+=s.F[k][i];const a=PUSH*f-KD*(1+ANKD[ank]+SHORT*(1-s.e[i])+GAPK*s.g[i])*v*v;s.v[i]=v;s.a[i]=a;s.x[i]=x;x+=v*dt;v+=a*dt}s.L=x}
   s.mean=s.L/CY;{let c=0;for(let i=0;i<NS;i++)c+=s.x[i]-s.mean*i*dt;s.c0=c/NS} // avance moyenne sur un nageur à vitesse constante : ramenée à zéro
   return s}
 // l'effort est réglé pour que le geste recherché tienne l'allure visée ; les défauts sont ensuite nagés avec ce même effort
 function simulate(){CY=CYC();const rk=breath+'|'+pace+'|'+sex;if(memo.rk!=rk){const o=[mode,accel,ankle,shy];mode=accel=ankle=shy=0;memo.ref=forces();memo.rk=rk;[mode,accel,ankle,shy]=o}
-  PUSH=.503*PK()**2;for(let i=0;i<7;i++)PUSH*=(100/pace/swim(memo.ref,0).mean)**2;sim=swim(forces(),ankle);window.__sim=sim;paceInfo()}
+  PUSH=.503*PK()**2;for(let i=0;i<7;i++)PUSH*=(100/pace/swim(memo.ref,0).mean)**2;sim=swim(forces(),ankle);window.__sim=sim;WV.A=.021*(sim.mean/.9)**2;WV.L=2*Math.PI*sim.mean**2/9.81;paceInfo()}
 const mmss=x=>{x=Math.round(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 // pace = allure que cet effort donnerait avec le geste recherché. Le curseur, lui, montre l'allure réelle du geste choisi
-let drag=false;function paceInfo(){$('ttl').textContent='Crawl '+(four()?4:2)+' temps';const real=100/sim.mean;$('pv').textContent=mmss(real)+' /100 m';$('pace').setAttribute('aria-valuetext',mmss(real));if(!drag)$('pace').value=190-real;$('pi').innerHTML=`${Math.round(60/CY)} cycles par minute, ${fr(sim.L)} m par cycle, puissance ×${fr(PK()**3,1)}, coup de pied de ${fr(KT())} s. `+(four()?'<b>Battement 4 temps, à la Sun Yang.</b>':'<b>Battement 2 temps, '+(pace<80?'efficacité à la Sun Yang':pace>120?'longueur de cycle gardée à 2,31 m':'cadence de tes longueurs Garmin')+'.</b>')+(real-pace>=1?` <b style="color:#b3262e">${Math.round(real-pace)} s perdues aux 100 m :</b> avec le geste recherché, le même effort donnerait ${mmss(pace)}.`:'')}
+let drag=false;function paceInfo(){$('ttl').textContent='Crawl '+(four()?4:2)+' temps';const real=100/sim.mean;$('pv').textContent=mmss(real)+' /100 m';$('pace').setAttribute('aria-valuetext',mmss(real));if(!drag)$('pace').value=190-real;{const m=powerMean();$('pm').style.left=Math.min(99,m*5)+'%';sim.pm=m}$('pf').innerHTML='<b>Ce qui freine : </b>'+brakeMean().map(([k,x])=>`<span><i style="background:${DC[k]}"></i>${DN[k]} ${Math.round(x*100)} %</span>`).join(' ');$('pi').innerHTML=`${Math.round(60/CY)} cycles par minute, ${fr(sim.L)} m par cycle, ${real-pace>=1?`effort ×${fr(PK()**3,1)} mais puissance utile ×${fr(sim.pm,1)}`:`puissance ×${fr(sim.pm,1)}`}, coup de pied de ${fr(KT())} s. `+(four()?'<b>Battement 4 temps, à la Sun Yang.</b>':'<b>Battement 2 temps, '+(pace<80?'efficacité à la Sun Yang':pace>120?'longueur de cycle gardée à 2,31 m':'cadence de tes longueurs Garmin')+'.</b>')+(real-pace>=1?` <b style="color:#b3262e">${Math.round(real-pace)} s perdues aux 100 m :</b> avec le geste recherché, le même effort donnerait ${mmss(pace)}.`:'')}
 const samp=(A,p)=>{const q=mod(p)*NS,i=Math.floor(q)%NS,j=(i+1)%NS,f=q-Math.floor(q);return A[i]+(A[j]-A[i])*f};
 const distAt=p=>{const n=Math.floor(p),q=(p-n)*NS,i=Math.floor(q),f=q-i,b=i+1<NS?sim.x[i+1]:sim.L;return n*sim.L+sim.x[i]+(b-sim.x[i])*f};
+/* freins : même échelle que les appuis verts. Les vagues sont prises dans le frein total : part de 10 % à 1:51, 30 % à 1:00 (les études vont de 5 à 60 % vers 1,7 à 2 m/s) */
+const DC={w:'#ffffff',b:'#ff8a1f',f:'#d81e1e',a:'#ffe03a',g:'#ff3d9a'},DN={w:'vagues',b:'corps',f:'pieds raides',a:'bras pas allongé',g:'ouverture tête-épaule'},DREF=.5*.9009**2*1.0802/.503;
+const brakes=p=>{const v=samp(sim.v,p),q=KD*v*v/.503,ws=clamp(.10+.26*(v-.9),.04,.34);return{w:q*ws,b:q*(1-ws),f:q*ANKD[ankle],a:q*SHORT*(1-samp(sim.e,p)),g:q*GAPK*samp(sim.g,p)}};
+function brakeMean(){const m={w:0,b:0,f:0,a:0,g:0};let n=0;for(let i=0;i<60;i++){const b=brakes(i/60);for(const k in m){m[k]+=b[k];n+=b[k]}}return Object.keys(m).map(k=>[k,m[k]/n]).filter(x=>x[1]>.004).sort((a,b)=>b[1]-a[1])}
 /* nuages verts : ils restent dans l'eau là où l'appui a été pris */
 const gc=document.createElement('canvas');gc.width=gc.height=64;{const g=gc.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.45,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)}
 const gt=new THREE.CanvasTexture(gc),PUFF=18,puffs={};for(const k of['a0','a1','l0','l1'])puffs[k]=Array.from({length:PUFF},()=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:'#19e05a',transparent:true,depthWrite:false,fog:false}));o.renderOrder=6;S.add(o);return o});
+const mkP=(n,c)=>Array.from({length:n},()=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:col(c),transparent:true,depthWrite:false,fog:false}));o.renderOrder=7;o.visible=false;S.add(o);return o});
+/* surface : relief (crêtes claires, creux foncés), écume fixée dans l'eau et ligne d'eau vue de profil */
+const fcv=document.createElement('canvas');fcv.width=fcv.height=512;{const g=fcv.getContext('2d'),rn=(()=>{let q=7;return()=>(q=(q*16807)%2147483647)/2147483647})();g.fillStyle='rgba(255,255,255,.30)';g.fillRect(0,0,512,512);for(let i=0;i<1500;i++){const x=rn()*512,y=rn()*512,l=8+rn()**2*70,h=2.5+rn()*9;g.fillStyle=`rgba(255,255,255,${.25+.7*rn()})`;for(const a of[-512,0,512])for(const b of[-512,0,512]){g.beginPath();g.ellipse(x+a,y+b,l/2,h/2,(rn()-.5)*.02,0,7);g.fill()}}}
+const ftx=new THREE.CanvasTexture(fcv);ftx.wrapS=ftx.wrapT=THREE.RepeatWrapping;ftx.repeat.set(5.6/1.1,4/1.1);ftx.anisotropy=4;
+const FX=100,FZ=48,FN=(FX+1)*(FZ+1),fgA=new THREE.PlaneGeometry(5.6,4,FX,FZ);fgA.rotateX(-Math.PI/2);{const p=fgA.attributes.position;for(let i=0;i<p.count;i++){const u=p.getZ(i)/2;p.setX(i,p.getX(i)-1.95);p.setZ(i,2*(.55*u+.45*u**3));fgA.attributes.uv.setY(i,.5-p.getZ(i)/4)}}
+const fgB=new THREE.BufferGeometry();fgB.setIndex(fgA.index);fgB.setAttribute('position',fgA.attributes.position);
+fgA.setAttribute('color',new THREE.BufferAttribute(new Float32Array(FN*4).fill(1),4));fgB.setAttribute('color',new THREE.BufferAttribute(new Float32Array(FN*4),4));
+const mkS=(g,o,r)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial(Object.assign({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false},o)));m.frustumCulled=false;m.renderOrder=r;S.add(m);return m},foam=mkS(fgA,{map:ftx},6),relief=mkS(fgB,{},5);
+const WN=150,wlg=new THREE.BufferGeometry();{const ix=[];for(let i=0;i<WN-1;i++)ix.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2);wlg.setIndex(ix);wlg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(WN*6),3));wlg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(WN*8).fill(1),4))}
+const wline=mkS(wlg,{},7);
+// puissance utile = poussée x vitesse. Repère : 1 = moyenne à 1:51 avec le geste recherché ; jauge pleine à 20
+const PREF=DREF*.9009*1.0064,power=p=>{const c=PUSH/.503*samp(sim.v,p)/PREF,F=sim.F;return{a:c*(samp(F.a0,p)+samp(F.a1,p)),l:c*(samp(F.l0,p)+samp(F.l1,p)),n:Math.max(samp(F.a0,p),samp(F.a1,p))}};
+const powerMean=()=>{let n=0;for(let i=0;i<NS;i++){const q=power(i/NS);n+=q.a+q.l}return n/NS};
+function powerGauge(p){const q=power(p);$('px').textContent='×'+fr(q.a+q.l,1);$('pai').style.width=Math.min(100,q.a*5)+'%';$('pli').style.width=Math.min(100,q.l*5)+'%';const N=q.n*PUSH/.503;$('pai').style.background=N>4?'#a64dff':N>3?'#6f7fc0':N>1.8?'#17a54c':'#2fd06a'}
+function seaface(b,d,fx,near,on){foam.visible=relief.visible=on&&water.visible;const side=Math.abs(cam.position.z)>1.8&&Math.abs(cam.position.y)<.6&&Math.abs(cam.position.x)<1.4;wline.visible=foam.visible&&side;if(!foam.visible)return;
+  const P=fgA.attributes.position,F=fgA.attributes.color.array,Q=fgB.attributes.color.array,sw=Math.sqrt(b.w),sb=Math.sqrt(b.b),str=clamp(.30+.95*sw,0,1),rel=clamp(.22+WV.A*12,0,1);
+  for(let i=0;i<FN;i++){const x=P.getX(i),z=P.getZ(i),a=Math.abs(z),r=.45-x,w=wake(x,z)/WV.A,rf=fx-x;P.setY(i,surf(x,z,d,wt,breathAmt(t))+.006);
+    let m=Math.exp(-((r/.10)**2)-((z/.30)**2));if(r>0)m+=Math.exp(-(((a-.17-.36*r)/(.06+.07*r))**2)-r/2.4)*sm(0,.2,r);let tr=0;if(rf>-.15)tr=sm(-.15,.15,rf)*Math.exp(-((z/(.17+.11*Math.max(rf,0)))**2)-Math.max(rf,0)/1.7);
+    const edge=sm(-4.7,-3.6,x);F[i*4+3]=clamp(m*str+tr*.62*sb,0,1)*edge*near;
+    const ho=r>0?Math.exp(-(((a-.36-.40*r)/(.09+.08*r))**2)-r/2.6)*sm(0,.8,r):0,c=clamp(1.5*w-.75*ho,-1,1),up=c>0;Q[i*4]=up?1:.0;Q[i*4+1]=up?1:.045;Q[i*4+2]=up?1:.12;Q[i*4+3]=(up?.60:.70)*Math.abs(c)*rel*edge*near}
+  P.needsUpdate=fgA.attributes.color.needsUpdate=fgB.attributes.color.needsUpdate=true;ftx.offset.x=(d/1.1)%1;
+  if(side){const L=wlg.attributes.position,K=wlg.attributes.color.array,z=.34*Math.sign(cam.position.z);for(let i=0;i<WN;i++){const x=.95-5.2*i/(WN-1),y=surf(x,z,d,wt,0);L.setXYZ(2*i,x,y+.007,z);L.setXYZ(2*i+1,x,y-.007,z);K[8*i+3]=K[8*i+7]=.85*sm(-4.2,-3,x)*(1-sm(.75,.95,x))}L.needsUpdate=wlg.attributes.color.needsUpdate=true}}
+const BP={w:mkP(18,DC.w),b:mkP(26,'#ff6a00'),f:mkP(2,DC.f),a:mkP(3,DC.a),g:mkP(9,DC.g)};BP.g.forEach(o=>{o.material.depthTest=false;o.renderOrder=8}); // visibles même derrière l'épaule
+
+function brake(p,d){const on=$('drg').checked,b=brakes(p),R1=x=>{const y=Math.sin(x*127.1)*43758.5;return y-Math.floor(y)};for(const k in BP)BP[k].forEach(o=>o.visible=false);if(!on){foam.visible=relief.visible=wline.visible=false;return}
+  const near=clamp((cam.position.distanceTo(ctl.target)-.8)/1.5,.28,1),put=(o,x,y,z,s,a)=>{o.visible=s>.01&&a>.02;o.position.set(x,y,z);o.scale.setScalar(s);o.material.opacity=Math.min(a,.95)*near},hx=head.position.x,fx=Math.min(anchors.l0.x,anchors.l1.x)-.12,T2=2*Math.PI;
+  // écume devant la tête ; le V et le sillage sont dessinés par seaface
+  {const sw=Math.sqrt(b.w);BP.w.forEach((o,j)=>{let x,z;if(j<18){const c=(j-8.5)/8.5;x=.49-.20*c*c+.02*Math.sin(j*9+d*9);z=.32*c;put(o,x,surf(x,z,d,wt,0)+.006,z,.17*sw*(1-.35*Math.abs(c)),.30+.45*sw)}})}
+  // corps : pression sur la tête et les épaules, glissement le long du ventre, remous derrière les pieds
+  {const sb=Math.sqrt(b.b);BP.b.forEach((o,j)=>{if(j<4){const c=j-1.5;put(o,hx+.13-.05*Math.abs(c),-.13,c*.11,.26*sb,.30+.25*sb)}else if(j<12){const u=mod((j-4)/8+d*.6);put(o,hx-.05-u*(hx-fx),-.27+.10*u,.10*Math.sin(j*2.4),.10*sb*(1+.5*Math.sin(Math.PI*u)),.5*Math.sin(Math.PI*u))}else{const u=mod((j-12)/14+d*.45),q=Math.floor((j-12)/14+d*.45)*14+j;put(o,fx+.05-u*1.05,-.13+(R1(q)-.5)*.30*(.4+u)+.03*Math.sin(T2*(u*2+R1(q+3))),(R1(q+7)-.5)*.42*(.5+u),sb*(.11+.17*u),(.35+.3*sb)*(1-u)**.8)}})}
+  seaface(b,d,fx,near,true);
+  {const sf=Math.sqrt(b.f);BP.f.forEach((o,k)=>{const P=anchors['l'+k];put(o,P.x-.05,P.y-.03,P.z,.75*sf,.35+1.2*sf)})}
+  {const sa=Math.sqrt(b.a);BP.a.forEach((o,j)=>put(o,hx+.17,-.08-.07*Math.abs(j-1),(j-1)*.13,.62*sa,1.6*sa))}
+  // l'eau s'engouffre entre la tête et l'épaule, puis tourbillonne au-dessus de l'épaule
+  {const sg=Math.sqrt(b.g),k=gapM[0].w*gapM[0].cm>gapM[1].w*gapM[1].cm?0:1,M=gapM[k].mid;BP.g.forEach((o,j)=>{if(j<2)put(o,M.x+.05-.07*j,M.y,M.z,.75*sg,1.5*sg);else{const u=mod((j-2)/7+d*.9);put(o,M.x-.02-u*.50,M.y+.03*Math.sin(j*2.1+u*6),M.z+(k?-1:1)*.05*u+.03*Math.cos(j*3+u*7),sg*(.30+.30*u),1.6*sg*(1-u))}})}
+  const tot=b.w+b.b+b.f+b.a+b.g;$('bx').textContent='×'+fr(tot/DREF,1);for(const k in b)$('b'+k+'i').style.width=Math.min(100,b[k]/3.8*100)+'%'}
 const blue=new THREE.Color('#1593bd'),rose=new THREE.Color('#f58389'),wBlue=new THREE.Color('#9fe3f5'),wRose=new THREE.Color('#ff9aa2');let flow=true;const gLo=new THREE.Color('#2be86a'),gHi=new THREE.Color('#003d14'),gVi=new THREE.Color('#7a12e0'); // surface du nuage proportionnelle à la force, allure comprise ; vert clair, vert foncé, puis violet quand elle monte (1:51 : 2,4 au plus ; 1:00 : environ 7)
 
 function paint(p,D0){const loss=flow?clamp((-samp(sim.a,p)/PK()**2-.03)/.28,0,1):0;S.background.copy(blue).lerp(rose,Math.sqrt(loss)*.8);S.fog.color.copy(S.background);water.material.color.copy(wBlue).lerp(wRose,loss*.9);water.material.opacity=.30+.12*loss;floor.material.color.setRGB(1,1-.26*loss,1-.24*loss);
@@ -418,14 +473,15 @@ const ro=new ResizeObserver(()=>{size();if(!moved)go(view)});let moved=false;ctl
 let t=.02,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=.35;
 const PAL={air:'#4f8dff',long:'var(--long)',wait:'var(--ink);color:#fff',hold:'var(--hold)',go:'var(--push);color:#fff',back:'var(--back)'};
 const fr=(x,n=2)=>x.toFixed(n).replace('.',',');
-function curve(){const Y=v=>46-(v/PK()-.45)/.68*44,ym=Y(sim.mean);let o='';const n=120;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,va=samp(sim.v,a),vb=i==n-1?sim.v[0]:samp(sim.v,b);o+=`<polygon fill="${vb<va?'#f2a3a5':'#6fce8c'}" points="${a*100},46 ${a*100},${Y(va)} ${b*100+.1},${Y(vb)} ${b*100+.1},46"/>`}
+function curve(){const Y=v=>46-(v/PK()-.36)/.77*44,ym=Y(sim.mean);let o='';const n=120;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,va=samp(sim.v,a),vb=i==n-1?sim.v[0]:samp(sim.v,b);o+=`<polygon fill="${vb<va?'#f2a3a5':'#6fce8c'}" points="${a*100},46 ${a*100},${Y(va)} ${b*100+.1},${Y(vb)} ${b*100+.1},46"/>`}
   return`<div class="row"><span>Vitesse<br><b id="vn" class="num"></b></span><div class="cv"><svg viewBox="0 0 100 46" preserveAspectRatio="none" role="img" aria-label="Vitesse estimée au cours du cycle">${o}</svg><i style="top:${ym/46*100}%"></i><em style="top:${ym/46*100}%">moyenne ${fr(sim.mean)} m/s</em></div></div>`}
 function bars(){simulate();const row=(n,fn)=>{let o='',a=0,N=400;for(let i=1;i<=N;i++)if(i==N||fn((i+.5)/N)!=fn((a+.5)/N)){const f=fn((a+.5)/N);if(f){const w=(i-a)/N*100;o+=`<i style="left:${a/N*100}%;width:${w}%;background:${PAL[f]}">${f=='air'?'air':n[0]!='P'&&w>((f=='hold'?'appui':NAME[f]).length*6.4+4)/2.66?(f=='hold'?'appui':NAME[f]):''}</i>`;if(f!='air'&&n[0]=='P'&&w>5)o+=`<i style="left:${i/N*100}%">pousse</i>`}a=i}return`<div class="row"><span>${n}</span><div class="bar">${o}</div></div>`};
   $('time').innerHTML=row('Main droite',p=>phase(p,tm(0)))+row('Pied gauche',p=>kicking(p,1)?'go':'')+row('Main gauche',p=>phase(mod(p-.5),tm(1)))+row('Pied droit',p=>kicking(p,0)?'go':'')+(breath?row('Tête tournée',p=>breathAmt(p)>.3?'air':''):'')+curve()+'<div class="scrub" id="scrub"><div id="head"></div></div>';
   const s=$('scrub'),mv=e=>{const b=s.getBoundingClientRect();t=clamp((e.clientX-b.left)/b.width,0,.9999);play(false)};s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>{if(e.buttons)mv(e)}}
 function play(v){playing=v;$('pp').textContent=v?'Pause':'Lecture'}
 function spd(){speed=+$('speed').value;$('sv').textContent='×'+speed.toFixed(2).replace('.',',')}
-$('speed').oninput=spd;let pr=0;const aim=()=>{pace=clamp((190-$('pace').value)*pace*sim.mean/100,60,155)};$('pace').oninput=()=>{drag=true;if(!pr)pr=requestAnimationFrame(()=>{pr=0;aim();bars()})};$('pace').onchange=()=>{if(pr){cancelAnimationFrame(pr);pr=0}aim();bars();aim();drag=false;bars()};$('pp').onclick=()=>play(!playing);const step=d=>{play(false);t=mod(t+d)};$('prev').onclick=()=>step(-.01);$('next').onclick=()=>step(.01);
+$('speed').oninput=spd;let pr=0;const aim=()=>{pace=clamp((190-$('pace').value)*pace*sim.mean/100,60,155)};$('pace').oninput=()=>{drag=true;if(!pr)pr=requestAnimationFrame(()=>{pr=0;aim();bars()})};const drop=()=>{if(!drag)return;if(pr){cancelAnimationFrame(pr);pr=0}aim();bars();aim();drag=false;bars()};$('pace').onchange=drop;['pointerup','pointercancel','touchend','touchcancel','keyup','blur'].forEach(e=>$('pace').addEventListener(e,()=>setTimeout(drop,60)));document.addEventListener('change',e=>{if(e.target.tagName=='SELECT')drop()},true); // certains téléphones n'envoient pas « change » : changer de geste libère toujours le curseur
+$('pp').onclick=()=>play(!playing);const step=d=>{play(false);t=mod(t+d)};$('prev').onclick=()=>step(-.01);$('next').onclick=()=>step(.01);
 $('key').onclick=()=>{play(false);t=mode==3?(t>.05&&t<.5?.93:.43):mode?(t<.4||t>.9?.70:.20):(t>.02&&t<.5?.545:.045)};
 $('mode').onchange=e=>{mode=+e.target.value;bars()};$('accel').onchange=e=>{accel=+e.target.value;bars()};$('ankle').onchange=e=>{ankle=+e.target.value;bars()};$('shy').onchange=e=>{shy=+e.target.value;bars()};$('gap').onchange=e=>gapOn.v=e.target.checked;$('ghost').onchange=()=>{if(!moved)go(view)};$('flow').onchange=e=>flow=e.target.checked;$('sex').onchange=e=>{setSex(e.target.value);simulate()};$('breath').onchange=e=>{breath=+e.target.value;bars();if(view=='Respiration'&&!moved)go(view)};
 $('tint').onchange=e=>tint=e.target.checked;$('water').onchange=e=>water.visible=e.target.checked;
@@ -458,7 +514,7 @@ spd();bars();play(playing);$('msg').remove();
 let old=performance.now(),cyc=0,lastT=t,wt=0;
 function frame(now){const dt=Math.min(.1,(now-old)/1000);old=now;if(playing){t+=dt*speed/CY;wt+=dt*speed;if(t>=1){t-=1}}
   let dd=t-lastT;if(dd<-.5)cyc++;else if(dd>.5)cyc--;lastT=t;
-  pose(t);const dist=distAt(cyc+t);paint(t,dist);
+  pose(t);const dist=distAt(cyc+t);paint(t,dist);brake(t,dist);powerGauge(t);
   tex.offset.x=dist%1;marks.position.x=-(((dist%2)+2)%2);
   const P=wg.attributes.position,Bq=breathAmt(t);for(let i=0;i<P.count;i++){const X=P.getX(i)+dist,Z=P.getZ(i);P.setY(i,surf(P.getX(i),Z,dist,wt,Bq))}P.needsUpdate=true;wg.computeVertexNormals();
   ctl.update();floor.visible=line.visible=cam.position.y>-1.7;lanes[1].visible=cam.position.z<1.2;lanes[0].visible=cam.position.z>-1.2;
@@ -467,7 +523,7 @@ function frame(now){const dt=Math.min(.1,(now-old)/1000);old=now;if(playing){t+=
   $('vn').textContent=fr(samp(sim.v,t))+' m/s';
   R.render(S,cam);ghost();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__prof=()=>{const q=head.children[0].geometry.attributes.position,o=[];for(let i=0;i<q.count;i++)if(Math.abs(q.getZ(i))<.0012&&q.getY(i)<.0)o.push([q.getX(i),q.getY(i)]);return o};window.__mouth=p=>{pose(p);const m=V(-.0700,-.092,0).applyMatrix4(head.matrix);return[m.y*100,(m.y-surf(m.x,m.z,0,0,breathAmt(p)))*100,breathAmt(p)]};window.__marge=p=>{pose(p);const m=V(-.0700,-.092,0).applyMatrix4(head.matrix);let a=9;for(let d=0;d<6;d+=.07)for(let w=0;w<6.3;w+=.3)a=Math.min(a,m.y-surf(m.x,m.z,d,w,breathAmt(p)));return a*100};window.__elb=p=>{pose(p,true);return anchors.b0};window.__ang=(p)=>{pose(p,true);return[anchors.c0,anchors.c1]};window.__wr=()=>hands[1].position.toArray();window.__dbg={set(o){if(o.cam){moved=true;ctl.target.set(...o.tgt);cam.position.set(...o.cam);ctl.minDistance=.2}if('t'in o){t=o.t;play(false)}if(o.view){moved=false;go(o.view)}if('mode'in o){mode=o.mode;$('mode').value=mode;bars()}if(o.sex){$('sex').value=o.sex;setSex(o.sex)}if(o.pace){pace=o.pace;$('pace').value=190-pace;bars()}if('ankle'in o){ankle=o.ankle;bars()}if('shy'in o)shy=o.shy;if('accel'in o){accel=o.accel;bars()}if('breath'in o){breath=o.breath;bars()}}};
+window.__prof=()=>{const q=head.children[0].geometry.attributes.position,o=[];for(let i=0;i<q.count;i++)if(Math.abs(q.getZ(i))<.0012&&q.getY(i)<.0)o.push([q.getX(i),q.getY(i)]);return o};window.__mouth=p=>{pose(p);const m=V(-.0700,-.092,0).applyMatrix4(head.matrix);return[m.y*100,(m.y-surf(m.x,m.z,0,0,breathAmt(p)))*100,breathAmt(p)]};window.__marge=p=>{pose(p);const m=V(-.0700,-.092,0).applyMatrix4(head.matrix);let a=9;for(let d=0;d<6;d+=.07)for(let w=0;w<6.3;w+=.3)a=Math.min(a,m.y-surf(m.x,m.z,d,w,breathAmt(p)));return a*100};window.__elb=p=>{pose(p,true);return anchors.b0};window.__ang=(p)=>{pose(p,true);return[anchors.c0,anchors.c1]};window.__sf=()=>{const a=performance.now();for(let i=0;i<50;i++)seaface(brakes(t),i*.01,-1.2,1,true);const b=performance.now();for(let i=0;i<50;i++)pose(t);return[(b-a)/50,(performance.now()-b)/50]};window.__mb=()=>{let n=0;for(let i=0;i<NS;i++){const b=brakes(i/NS);for(const k in b)n+=b[k]}return n/NS/DREF};window.__wr=()=>hands[1].position.toArray();window.__dbg={set(o){if(o.cam){moved=true;ctl.target.set(...o.tgt);cam.position.set(...o.cam);ctl.minDistance=.2}if('t'in o){t=o.t;play(false)}if(o.view){moved=false;go(o.view)}if('mode'in o){mode=o.mode;$('mode').value=mode;bars()}if(o.sex){$('sex').value=o.sex;setSex(o.sex)}if(o.pace){pace=o.pace;$('pace').value=190-pace;bars()}if('ankle'in o){ankle=o.ankle;bars()}if('shy'in o){shy=o.shy;bars()}if('accel'in o){accel=o.accel;bars()}if('breath'in o){breath=o.breath;bars()}}};
 }
 try{if(!window.THREE)throw 0;start()}catch(e){console.error(e);const m=$('msg');if(m)m.textContent="La 3D n'a pas pu démarrer. Recharge la page ou essaie un autre navigateur (WebGL est nécessaire)."}
 }
