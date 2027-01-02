@@ -11,8 +11,11 @@ html,body{height:100%}
 body{margin:0;background:var(--tile);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--go);outline-offset:2px}
-.app{min-height:100%;display:grid;grid-template-rows:minmax(330px,1fr) auto}
-#stage{position:relative;background:var(--pool);overflow:hidden;min-height:46vh}
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:max(260px,46%) minmax(0,1fr);overflow:hidden}
+.under{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-top:3px solid var(--ink)}
+@media(min-width:900px) and (min-height:700px){.app{grid-template-rows:56% minmax(0,1fr)}}
+@media(orientation:landscape) and (max-height:560px){.app{grid-template-rows:minmax(0,1fr);grid-template-columns:58% minmax(0,1fr)}.under{border-top:0;border-left:3px solid var(--ink)}}
+#stage{position:relative;background:var(--pool);overflow:hidden}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #stage h1{position:absolute;left:16px;top:12px;margin:0;font-size:clamp(20px,3.4vw,32px);line-height:1.05;font-weight:800;font-stretch:112%;color:#fff;pointer-events:none}
 #brk{position:absolute;right:12px;top:10px;width:min(190px,44%);padding:4px 8px 7px;border-radius:6px;background:#06283dc9;color:#fff;font-size:14px;line-height:1.35;pointer-events:none;z-index:2}
@@ -62,7 +65,7 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 @media(min-width:900px){#cap{min-height:1.5em}}
 @media(max-width:600px){#brk{width:202px;display:grid;grid-template-columns:104px 1fr;gap:0 6px;align-items:center;padding:3px 8px;font-size:13px;line-height:17px;top:6px;right:8px;white-space:nowrap}#brk .bb{height:9px}}
 </style>
-<section class="panel">
+<div class="under" id="under" tabindex="0" role="region" aria-label="Réglages et informations"><section class="panel">
 <p id="cap" aria-live="off"></p>
 <div class="play"><button id="prev" aria-label="Reculer d'une image">◀</button><button id="pp">Pause</button><button id="next" aria-label="Avancer d'une image">▶</button><button id="key">Moment clé</button>
 <label class="speed"><span>Lecture : <b id="sv"></b></span><input id="speed" type="range" min="0.05" max="1.5" step="0.05" value="0.35"></label></div>
@@ -94,7 +97,7 @@ select{min-height:46px;border:2px solid var(--pool);border-radius:6px;background
 <p class="note"><b>Nageur fantôme, en dessous :</b> il nage à la même allure que le nageur, mais à vitesse constante. Tu choisis son style, son battement et la longueur de son trajet de poussée. « Bras en continu » : une main commence à tirer quand l'autre finit. Avec « Rattrapé », les jambes bouchent les trous. Plus le trajet est court, plus il doit tourner vite : moitié moins de trajet, deux fois plus de cycles. Les traits dans l'eau montrent le trajet de la main, vert pour le nageur, jaune pour le fantôme. Entre les deux têtes, la barre verte montre l'avance du nageur, la rouge son retard. L'écart est grossi 10 fois. Le fantôme se cache en gros plan, de face, de dessus et de dessous. La dépense est une estimation : elle suppose que les jambes font avancer quatre fois moins que les bras pour la même énergie, et que tourner les bras plus vite coûte de plus en plus cher.</p>
 <div class="chk"><label><input type="checkbox" id="flow" checked>Eau verte et rouge</label><label><input type="checkbox" id="drg" checked>Freins</label><label><input type="checkbox" id="axe" checked>Axe des épaules</label><label><input type="checkbox" id="gls" checked>Glisse</label><label><input type="checkbox" id="ghost" checked>Nageur fantôme</label><label><input type="checkbox" id="ptg" checked>Trajet du nageur (vert)</label><label><input type="checkbox" id="pty" checked>Trajet du fantôme (jaune)</label><label><input type="checkbox" id="gap" checked>Ouverture tête-épaule</label><label><input type="checkbox" id="tags" checked>Étiquettes</label><label><input type="checkbox" id="tint" checked>Membres colorés</label><label><input type="checkbox" id="water" checked>Surface de l'eau</label></div>
 <p class="note">Un doigt pour tourner, deux doigts pour zoomer ou déplacer. Lecture ×1 = temps réel. De 2:00 à 1:20, la cadence et la longueur de cycle suivent tes longueurs Garmin : 10,8 cycles par 25 m jusqu'à 1:50, 11 vers 1:31, 12 à 1:20, et une progression régulière entre ces points. Sous 1:20, le nageur garde un battement à 2 temps symétrique et gagne peu à peu l'efficacité de Sun Yang : 32 cycles par minute dès 1:10. C'est alors la longueur de cycle qui augmente. Le coup de pied devient plus bref, plus sec et moins ample : 0,36 s à 1:51, 0,18 s à 1:00. Modèle pédagogique : l'appui dépend de l'orientation de la paume, de la vitesse de la main et de son accélération. Sans bras allongé devant, le corps freine un peu plus. Force et vitesse sont estimées, pas mesurées sur ta nage.</p>
-</section></div>
+</section></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -571,7 +574,7 @@ function ghost(){const d=tg.g,dir=cam.position.clone().sub(ctl.target),far=dir.l
   S.overrideMaterial=null;body.visible=false;rod.visible=true;rod.position.set(hx+.13+off,-.42,0);PTM[1].visible=$('pty').checked;PTM[1].position.set(off,GY,0);ldB.visible=ldT.visible=true;ldT.position.set(hx+.13,-.34,0);ldB.scale.x=Math.max(.004,Math.abs(off));ldB.position.set(hx+.13+off/2,-.46,0);ldB.material.color.copy(col(lead>0?'#12b04a':'#e0213f'));R.render(S,cam);
   R.autoClear=true;body.position.set(0,0,0);S.background=bg;S.children.forEach((o,i)=>o.visible=vis[i]);
   const cm=lead*100,x=Math.abs(cm)<.15?'Nageur à égalité':'Nageur en '+(cm>0?'avance':'retard')+' : '+fr(Math.abs(cm),1)+' cm';d.hidden=!$('tags').checked;{const h=`Fantôme : ${fr(GS.mv,1)} mvts / 25 m, nageur : ${fr(GS.me,1)}<br>${x}`;if(d.dataset.h!=h){d.dataset.h=h;d.innerHTML=h}}
-  const v=V(-1.05,GY-.36,0).project(cam),w=stage.clientWidth,h=stage.clientHeight;d.style.background='#06283d';d.style.color='#fff';d.style.textAlign='center';d.style.transform=`translate(${clamp((v.x+1)/2*w-d.offsetWidth/2,4,w-d.offsetWidth-4)}px,${clamp((1-v.y)/2*h,46,h-84)}px)`}
+  const v=V(-1.05,GY-.36,0).project(cam),w=stage.clientWidth,h=stage.clientHeight;d.style.background='#06283d';d.style.color='#fff';d.style.textAlign='center';d.style.transform=`translate(${clamp((v.x+1)/2*w-d.offsetWidth/2,4,w-d.offsetWidth-4)}px,${clamp((1-v.y)/2*h,46,h-102)}px)`}
 const samp2=p=>distAt(p)-sim.mean*CY*p-sim.c0;
 function gapTag(k){const o=gapM[k],d=tg['o'+k];if(!o.m.visible||o.w<.6||!$('tags').checked){d.hidden=true;return}d.hidden=false;const x=o.br?(o.cm<2.5?(mode==1?'Contact oreille tenu trop longtemps':'Contact oreille'):'Respiration : écart normal'):o.cm<1.5?'Contact':'Ouverture '+Math.round(o.cm)+' cm';if(d.textContent!=x)d.textContent=x;
   const c=o.br?(mode==1?['#ff7a1a','#06283d']:['#2459c9','#fff']):o.q<.25?['#137a38','#fff']:o.q<.75?['#ffc928','#06283d']:['#b3262e','#fff'];d.style.background=c[0];d.style.color=c[1];const v=o.mid.clone().project(cam),w=stage.clientWidth,h=stage.clientHeight;
