@@ -23,10 +23,17 @@ button,select,input{font:inherit;color:inherit}
 .tag.go{background:var(--push);color:#fff}.tag.long{background:var(--long)}.tag.hold{background:var(--hold)}.tag.wait{background:var(--ink);color:#fff}.tag.glide{background:#007a91;color:#fff}.tag.coast{background:#b3262e;color:#fff}
 .views{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
 .views button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#06283dc9;color:#fff;font-weight:600;cursor:pointer}
+.fs{position:absolute;left:max(16px,env(safe-area-inset-left));top:54px;display:flex;gap:6px;z-index:3}
+.fs button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:6px;background:#06283dc9;color:#fff;font-weight:600;cursor:pointer}.fs button[hidden]{display:none}
+#stage.full{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;min-height:0;z-index:50}body.nos{overflow:hidden}
+#stage.full h1{display:none}#stage.full .fs{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));flex-wrap:wrap;max-width:calc(100% - 226px)}
+#stage.full #brk{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right))}
+#stage.full .views{padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 </style></head><body>
 <div class="app">
 <section id="stage" aria-label="Nageur en 3D, faire glisser pour tourner"><h1 id="ttl">Crawl 2 temps</h1><div id="msg">Chargement du nageur…</div>
 <div id="brk"><span>Frein <b id="bx"></b></span><div class="bb"><i id="bwi"></i><i id="bbi"></i><i id="bfi"></i><i id="bai"></i><i id="bgi"></i></div><span>Puissance <b id="px"></b></span><div class="bb pw"><i id="pai"></i><i id="pli"></i><u id="pm"></u></div></div>
+<div class="fs"><button id="fsb">Plein écran</button><button id="fpp" hidden>Pause</button><button id="frt" hidden>Tourner</button></div>
 <div class="views" id="views"></div></section>
 <style>
 .panel{width:100%;max-width:1240px;margin:auto;padding:12px 16px 20px;display:grid;gap:12px}
@@ -198,7 +205,7 @@ const stage=$('stage'),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRat
 stage.insertBefore(R.domElement,stage.firstChild);
 const S=new THREE.Scene();S.background=new THREE.Color('#1593bd');S.fog=new THREE.Fog('#1593bd',7,19);
 const cam=new THREE.PerspectiveCamera(36,1,.05,60),ctl=new THREE.OrbitControls(cam,R.domElement);
-ctl.enableDamping=true;ctl.minDistance=.7;ctl.maxDistance=9;
+ctl.enableDamping=true;ctl.minDistance=.7;ctl.maxDistance=14;
 S.add(new THREE.HemisphereLight('#ffffff','#86b6c4',.62));const sun=new THREE.DirectionalLight('#fff4de',.75);sun.position.set(2,5,3);S.add(sun);const fill=new THREE.DirectionalLight('#fff1e0',.50);fill.position.set(4,-2.2,-1.5);S.add(fill);
 /* bassin */
 const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d');x.fillStyle='#62c3de';x.fillRect(0,0,256,256);x.strokeStyle='#8fd9ec';x.lineWidth=4;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,256);x.moveTo(0,i*64);x.lineTo(256,i*64);x.stroke()}
@@ -502,15 +509,17 @@ function paint(p,D0){const loss=flow?clamp((-samp(sim.a,p)/PK()**2-.03)/.28,0,1)
 /* ---------- Commandes ---------- */
 const VIEWS={'Épaule gauche':[.75,-1.3,.42],'Épaule droite':[.75,-1.3,-.42],'Pectoraux':[.22,-1.25,0],'Respiration':[.25,.32,.92],'De 3/4':[2.3,1.0,2.7],'Profil droit':[.05,-.12,3.9],'Profil gauche':[.05,-.12,-3.9],'De face':[3.7,-.1,.02],'Pieds':[-1.0,-.35,1.15],'De dessous':[.0,-1.62,.02],'De dessus':[0,3.9,.02],'De derrière':[-3.9,.2,.02],'Sous l\'eau':[2.1,-.95,2.3]};
 let asp=1,view='Sous l\'eau';
-function go(n){view=n;const v=VIEWS[n],low=$('ghost').checked&&/Profil|3\/4|eau/.test(n),t=V(-.22,low?-.60:-.14,0),f=clamp(1.42/asp,.86,1.9),d=V(...v).sub(V(0,-.1,0));
+function go(n){view=n;const v=VIEWS[n],low=$('ghost').checked&&/Profil|3\/4|eau/.test(n),t=V(-.22,low?-.60:-.14,0),f=clamp(1.42/asp,.86,3.1),d=V(...v).sub(V(0,-.1,0)),tall=asp<.8&&/^De dess/.test(n);if(tall)d.set(n=='De dessus'?-.02:.02,d.y,0); // écran en hauteur : nageur à la verticale, tête en haut
+
   if(n[0]=='É'){const z=V(.16,-.13,n=='Épaule gauche'?-.07:.07);ctl.target.copy(z);cam.position.copy(z).add(V(...v).multiplyScalar(clamp(1.3/asp,.9,1.25)));ctl.update();return}
   if(n=='Respiration'){const z=V(.2,-.05,0);ctl.target.copy(z);cam.position.copy(z).add(V(v[0],v[1],v[2]*(breath<0?-1:1)).multiplyScalar(clamp(1.3/asp,.9,1.25)));ctl.update();return}
   if(n=='Pieds'||n=='Pectoraux'){const z=n=='Pieds'?V(-1.38,-.12,0):V(.02,-.15,0);ctl.target.copy(z);cam.position.copy(z).add(V(...v).multiplyScalar(clamp(1.3/asp,.9,1.25)));ctl.update();return}
-  ctl.target.copy(t);if(n=='De dessous'){d.multiplyScalar(2.5*Math.max(.9,f*.95))}else d.multiplyScalar(n=='De face'||n=='De derrière'?Math.max(.84,f*.62):f*.98);cam.position.copy(t).add(d);
+  ctl.target.copy(t);if(tall){d.multiplyScalar(5.7/Math.abs(d.y));ctl.target.x=t.x=-.42}else if(n=='De dessous'){d.multiplyScalar(2.5*Math.max(.9,f*.95))}else d.multiplyScalar(n=='De face'||n=='De derrière'?Math.max(.84,f*.62):f*.98);cam.position.copy(t).add(d);
   floor.visible=line.visible=cam.position.y>-1.7;ctl.update()}
 $('views').innerHTML=Object.keys(VIEWS).map(n=>`<button>${n}</button>`).join('');$('views').onclick=e=>{if(e.target.tagName=='BUTTON')go(e.target.textContent)};
-function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);asp=w/h;cam.aspect=asp;cam.updateProjectionMatrix()}
-const ro=new ResizeObserver(()=>{size();if(!moved)go(view)});let moved=false;ctl.addEventListener('start',()=>moved=true);ro.observe(stage);size();go(view);
+function size(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);const fit=a=>clamp(1.42/a,.86,3.1),k=fit(w/h)/fit(asp);if(moved&&w&&h&&k!=1)cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target); // l'écran tourne : même cadrage
+  asp=w/h;cam.aspect=asp;const fg=Math.max(1,fit(asp)/1.9);S.fog.near=7*fg;S.fog.far=19*fg;cam.updateProjectionMatrix()}
+let moved=false;const ro=new ResizeObserver(()=>{if(!stage.clientWidth||!stage.clientHeight)return;size();if(!moved)go(view)});ctl.addEventListener('start',()=>moved=true);ro.observe(stage);size();go(view);
 
 let t=.02,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=.35;
 const PAL={air:'#4f8dff',long:'var(--long)',wait:'var(--ink);color:#fff',hold:'var(--hold)',go:'var(--push);color:#fff',back:'var(--back)'};
@@ -521,7 +530,15 @@ function glRow(){const N=400,st=i=>{const p=(i+.5)/N,k=glOn(0,p)?0:glOn(1,p)?1:-
 function bars(){simulate();const row=(n,fn)=>{let o='',a=0,N=400;for(let i=1;i<=N;i++)if(i==N||fn((i+.5)/N)!=fn((a+.5)/N)){const f=fn((a+.5)/N);if(f){const w=(i-a)/N*100;o+=`<i style="left:${a/N*100}%;width:${w}%;background:${PAL[f]}">${f=='air'?'air':n[0]!='P'&&w>((f=='hold'?'appui':NAME[f]).length*6.4+4)/2.66?(f=='hold'?'appui':NAME[f]):''}</i>`;if(f!='air'&&n[0]=='P'&&w>5)o+=`<i style="left:${i/N*100}%">pousse</i>`}a=i}return`<div class="row"><span>${n}</span><div class="bar">${o}</div></div>`};
   $('time').innerHTML=row('Main droite',p=>phase(p,tm(0)))+row('Pied gauche',p=>kicking(p,1)?'go':'')+row('Main gauche',p=>phase(mod(p-.5),tm(1)))+row('Pied droit',p=>kicking(p,0)?'go':'')+(breath?row('Tête tournée',p=>breathAmt(p)>.3?'air':''):'')+`<div class="row"><span>Glisse</span><div class="bar">${glRow()}</div></div>`+curve()+'<div class="scrub" id="scrub"><div id="head"></div></div>';
   const s=$('scrub'),mv=e=>{const b=s.getBoundingClientRect();t=clamp((e.clientX-b.left)/b.width,0,.9999);play(false)};s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>{if(e.buttons)mv(e)}}
-function play(v){playing=v;$('pp').textContent=v?'Pause':'Lecture'}
+function play(v){playing=v;$('pp').textContent=$('fpp').textContent=v?'Pause':'Lecture'}
+/* plein écran : celui du navigateur quand il existe, sinon la scène remplit toute la page */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function full(v){stage.classList.toggle('full',v);document.body.classList.toggle('nos',v);$('fsb').textContent=v?'Quitter':'Plein écran';$('fpp').hidden=!v;if(!v)$('frt').hidden=true}
+async function enter(){full(true);try{const q=stage.requestFullscreen||stage.webkitRequestFullscreen;if(!q)return;await q.call(stage,{navigationUI:'hide'});$('frt').hidden=!(fsEl()&&screen.orientation&&screen.orientation.lock&&matchMedia('(pointer:coarse)').matches)}catch(e){}}
+function leave(){try{screen.orientation.unlock()}catch(e){}if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);full(false)}
+$('fsb').onclick=()=>stage.classList.contains('full')?leave():enter();$('fpp').onclick=()=>play(!playing);
+$('frt').onclick=async()=>{try{await screen.orientation.lock(innerWidth>innerHeight?'portrait':'landscape')}catch(e){$('frt').hidden=true}};
+['fullscreenchange','webkitfullscreenchange'].forEach(n=>document.addEventListener(n,()=>{if(!fsEl())full(false)}));addEventListener('keydown',e=>{if(e.key=='Escape'&&stage.classList.contains('full'))leave()});
 function spd(){speed=+$('speed').value;$('sv').textContent='×'+speed.toFixed(2).replace('.',',')}
 $('speed').oninput=spd;let pr=0;const aim=()=>{pace=clamp((190-$('pace').value)*pace*sim.mean/100,60,155)};$('pace').oninput=()=>{drag=true;if(!pr)pr=requestAnimationFrame(()=>{pr=0;aim();bars()})};const drop=()=>{if(!drag)return;if(pr){cancelAnimationFrame(pr);pr=0}aim();bars();aim();drag=false;bars()};$('pace').onchange=drop;['pointerup','pointercancel','touchend','touchcancel','keyup','blur'].forEach(e=>$('pace').addEventListener(e,()=>setTimeout(drop,60)));document.addEventListener('change',e=>{if(e.target.tagName=='SELECT')drop()},true); // certains téléphones n'envoient pas « change » : changer de geste libère toujours le curseur
 $('pp').onclick=()=>play(!playing);const step=d=>{play(false);t=mod(t+d)};$('prev').onclick=()=>step(-.01);$('next').onclick=()=>step(.01);
