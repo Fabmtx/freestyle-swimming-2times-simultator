@@ -64,4 +64,4 @@ Tout est dans `index.html`. Il faut une connexion internet pour charger three.js
 
 Nageurs et entraîneurs : qu'est-ce qui te paraît faux ? Écris-le dans l'onglet **Issues**.
 
-Créé par Fabrice Mortreux,nageur amateur en Normandie FRANCE, avec l'aide de d’IA.
+Créé par Fabrice Mortreux,professeur en technologie, nageur amateur en Normandie FRANCE, avec l'aide de d’IA.
