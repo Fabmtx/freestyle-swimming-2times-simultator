@@ -289,7 +289,8 @@ let pace=111;const four=()=>false,PK=()=>111/pace,N25=()=>{const v=100/pace,K=[[
 const kickEv=k=>{const m=j=>KICK[tm(j)]-.01+(j?0:.5),T=breath<0?0:1;return!four()?[m(k)]:k==T?[m(k),m(k)+.32]:[m(k),m(T)+.16]};
 // plus on va vite, plus le coup de pied est bref (0,36 s à 1:51, 0,18 s à 1:00), sec et peu ample
 const SNAP=()=>clamp((111-pace)/51,0,1),KT=()=>pace>111?.14*CYC():.359*(1-.5*SNAP()**.6),KB=()=>KT()/CYC();
-const kickV=(p,k)=>{if(GH&&GH.n>2){const h=GH.n/2,u=mod((p-kickEv(k)[0])*h),B=clamp(KT()/(GH.cy/h),.12,.34);return[u<B?u/B*.14:.14+(u-B)/(1-B)*.86,0]}const e=kickEv(k);if(e.length<2){const u=mod(p-e[0]),B=KB();return[u<B?u/B*.14:.14+(u-B)/(1-B)*.86,0]}const a=mod(p-e[0]),b=mod(p-e[1]),i=a<b?0:1,u=i?b:a,d=mod(e[1-i]-e[i]),B=.10;return[u<B?u/B*.17:.17+(u-B)/(d-B)*.83,i]};
+// fantôme : les pieds alternent toujours. En 4 temps, décaler d'un demi-cycle les ferait frapper ensemble
+const kickV=(p,k)=>{if(GH&&GH.n>2){const h=GH.n/2,u=mod((p-kickEv(0)[0]-(k?(GH.n==4?.25:.5):0))*h),B=clamp(KT()/(GH.cy/h),.12,.34);return[u<B?u/B*.14:.14+(u-B)/(1-B)*.86,0]}const e=kickEv(k);if(e.length<2){const u=mod(p-e[0]),B=KB();return[u<B?u/B*.14:.14+(u-B)/(1-B)*.86,0]}const a=mod(p-e[0]),b=mod(p-e[1]),i=a<b?0:1,u=i?b:a,d=mod(e[1-i]-e[i]),B=.10;return[u<B?u/B*.17:.17+(u-B)/(d-B)*.83,i]};
 const kicking=(p,k)=>kickV(p,k)[0]<.13;
 const FLEX=[1,.5,.05],KICKF=[1,.68,.30],ANKD=[0,.04,.11];let ankle=0; // 0 souple, 1 moyenne, 2 raide : force du battement et freinage ajouté
 const WRIST=18; // pli du poignet au début de l'appui, en degrés
@@ -570,7 +571,7 @@ function ghost(){const d=tg.g,dir=cam.position.clone().sub(ctl.target),far=dir.l
   S.overrideMaterial=null;body.visible=false;rod.visible=true;rod.position.set(hx+.13+off,-.42,0);PTM[1].visible=$('pty').checked;PTM[1].position.set(off,GY,0);ldB.visible=ldT.visible=true;ldT.position.set(hx+.13,-.34,0);ldB.scale.x=Math.max(.004,Math.abs(off));ldB.position.set(hx+.13+off/2,-.46,0);ldB.material.color.copy(col(lead>0?'#12b04a':'#e0213f'));R.render(S,cam);
   R.autoClear=true;body.position.set(0,0,0);S.background=bg;S.children.forEach((o,i)=>o.visible=vis[i]);
   const cm=lead*100,x=Math.abs(cm)<.15?'Nageur à égalité':'Nageur en '+(cm>0?'avance':'retard')+' : '+fr(Math.abs(cm),1)+' cm';d.hidden=!$('tags').checked;{const h=`Fantôme : ${fr(GS.mv,1)} mvts / 25 m, nageur : ${fr(GS.me,1)}<br>${x}`;if(d.dataset.h!=h){d.dataset.h=h;d.innerHTML=h}}
-  const v=V(-1.05,GY-.16,0).project(cam),w=stage.clientWidth,h=stage.clientHeight;d.style.background='#06283d';d.style.color='#fff';d.style.textAlign='center';d.style.transform=`translate(${clamp((v.x+1)/2*w-d.offsetWidth/2,4,w-d.offsetWidth-4)}px,${clamp((1-v.y)/2*h,46,h-84)}px)`}
+  const v=V(-1.05,GY-.36,0).project(cam),w=stage.clientWidth,h=stage.clientHeight;d.style.background='#06283d';d.style.color='#fff';d.style.textAlign='center';d.style.transform=`translate(${clamp((v.x+1)/2*w-d.offsetWidth/2,4,w-d.offsetWidth-4)}px,${clamp((1-v.y)/2*h,46,h-84)}px)`}
 const samp2=p=>distAt(p)-sim.mean*CY*p-sim.c0;
 function gapTag(k){const o=gapM[k],d=tg['o'+k];if(!o.m.visible||o.w<.6||!$('tags').checked){d.hidden=true;return}d.hidden=false;const x=o.br?(o.cm<2.5?(mode==1?'Contact oreille tenu trop longtemps':'Contact oreille'):'Respiration : écart normal'):o.cm<1.5?'Contact':'Ouverture '+Math.round(o.cm)+' cm';if(d.textContent!=x)d.textContent=x;
   const c=o.br?(mode==1?['#ff7a1a','#06283d']:['#2459c9','#fff']):o.q<.25?['#137a38','#fff']:o.q<.75?['#ffc928','#06283d']:['#b3262e','#fff'];d.style.background=c[0];d.style.color=c[1];const v=o.mid.clone().project(cam),w=stage.clientWidth,h=stage.clientHeight;
