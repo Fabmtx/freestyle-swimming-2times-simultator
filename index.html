@@ -24,20 +24,20 @@ button,select,input{font:inherit;color:inherit}
 #msg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:24px;text-align:center}
 .tag{position:absolute;left:0;top:0;padding:2px 8px;border-radius:4px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;color:var(--ink);background:#fff}
 .tag.go{background:var(--push);color:#fff}.tag.long{background:var(--long)}.tag.hold{background:var(--hold)}.tag.wait{background:var(--ink);color:#fff}.tag.glide{background:#007a91;color:#fff}.tag.coast{background:#b3262e;color:#fff}
-.views{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
+.bot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 0 8px 16px;z-index:3}.bot #lgw{flex:none;white-space:nowrap}.views{flex:1;min-width:0;display:flex;gap:6px;padding-right:16px;overflow-x:auto}
 .views button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#06283dc9;color:#fff;font-weight:600;cursor:pointer}
 .fs{position:absolute;left:max(16px,env(safe-area-inset-left));top:54px;display:flex;gap:6px;z-index:3}
-.fs button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:6px;background:#06283dc9;color:#fff;font-weight:600;cursor:pointer}.fs button[hidden]{display:none}#lgw{position:relative;min-height:44px;min-width:44px;padding:0 10px;display:grid;place-items:center;border-radius:6px;background:#06283dc9;color:#fff}#lang{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;color:#06283d;background:#fff}#lgw:focus-within{outline:3px solid var(--go);outline-offset:2px}#stage.full #lgw{display:none}bdi,#pv,#sv,#gv,#bx,#px,#vn{unicode-bidi:isolate;direction:ltr}#pv,#sv,#gv{display:inline-block}.row>span{overflow-wrap:anywhere;hyphens:auto}#stage .tag{unicode-bidi:plaintext}
+.fs button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:6px;background:#06283dc9;color:#fff;font-weight:600;cursor:pointer}.fs button[hidden]{display:none}#lgw{position:relative;min-height:44px;min-width:44px;padding:0 10px;display:grid;place-items:center;border-radius:6px;background:#06283dc9;color:#fff}#lang{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;color:#06283d;background:#fff}#lgw:focus-within{outline:3px solid var(--go);outline-offset:2px}bdi,#pv,#sv,#gv,#bx,#px,#vn{unicode-bidi:isolate;direction:ltr}#pv,#sv,#gv{display:inline-block}.row>span{overflow-wrap:anywhere;hyphens:auto}#stage .tag{unicode-bidi:plaintext}
 #stage.full{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;min-height:0;z-index:50}body.nos{overflow:hidden}
 #stage.full h1{display:none}#stage.full .fs{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));flex-wrap:wrap;max-width:calc(100% - 226px)}
 #stage.full #brk{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right))}
-#stage.full .views{padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#stage.full .bot{padding:8px max(0px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 </style></head><body>
 <div class="app">
 <section id="stage" aria-label="Nageur en 3D, faire glisser pour tourner"><h1 id="ttl">Crawl 2 temps</h1><div id="msg">Chargement du nageur…</div>
 <div id="brk"><span>Frein <b id="bx"></b></span><div class="bb"><i id="bwi"></i><i id="bbi"></i><i id="bfi"></i><i id="bai"></i><i id="bgi"></i></div><span>Puissance <b id="px"></b></span><div class="bb pw"><i id="pai"></i><i id="pli"></i><u id="pm"></u></div></div>
-<div class="fs"><button id="fsb">Plein écran</button><span id="lgw"><b id="lgc"></b><select id="lang" aria-label="Langue / Language"></select></span><button id="fpp" hidden>Pause</button><button id="frt" hidden>Tourner</button></div>
-<div class="views" id="views"></div></section>
+<div class="fs"><button id="fsb">Plein écran</button><button id="fpp" hidden>Pause</button><button id="frt" hidden>Tourner</button></div>
+<div class="bot"><span id="lgw"><b id="lgc"></b><select id="lang" aria-label="Langue / Language"></select></span><div class="views" id="views"></div></div></section>
 <style>
 .panel{width:100%;max-width:1240px;margin:auto;padding:12px 16px 20px;display:grid;gap:12px}
 #cap{margin:0;font-size:17px;font-weight:700;min-height:2.9em}
